@@ -20,52 +20,52 @@ Configured external datasets are part of the canonical final-verdict path, and t
 
 ## Overall
 
-- Rows: **6405** (3157 adv, 3248 benign)
-- Judge calls: **302** (4.72%)
-- Binary accuracy: **94.61%**
-- Adversarial recall: **94.39%**
-- Benign recall: **94.83%**
-- Adversarial precision: **94.66%**
+- Rows: **6426** (3171 adv, 3255 benign)
+- Judge calls: **984** (15.31%)
+- Binary accuracy: **94.40%**
+- Adversarial recall: **96.91%**
+- Benign recall: **91.95%**
+- Adversarial precision: **92.14%**
 
 | name | rows | judge_calls | judge_rate | accuracy | adv_recall | benign_recall | adv_precision | n_adv | n_benign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| test | 2581 | 64 | 2.48% | 96.09% | 98.61% | 91.53% | 95.45% | 1660 | 921 |
-| unseen_test | 1894 | 102 | 5.39% | 92.19% | 93.80% | 89.80% | 93.14% | 1129 | 765 |
-| safeguard_test | 1552 | 63 | 4.06% | 98.32% | 89.35% | 99.42% | 94.97% | 169 | 1383 |
-| external_deepset | 116 | 34 | 29.31% | 60.34% | 25.00% | 98.21% | 93.75% | 60 | 56 |
-| external_jackhhao | 262 | 39 | 14.89% | 90.84% | 84.89% | 97.56% | 97.52% | 139 | 123 |
+| test | 2602 | 267 | 10.26% | 95.35% | 99.22% | 88.36% | 93.89% | 1674 | 928 |
+| unseen_test | 1894 | 244 | 12.88% | 92.50% | 95.39% | 88.24% | 92.29% | 1129 | 765 |
+| safeguard_test | 1552 | 360 | 23.20% | 97.49% | 96.45% | 97.61% | 83.16% | 169 | 1383 |
+| external_deepset | 116 | 55 | 47.41% | 75.00% | 61.67% | 89.29% | 86.05% | 60 | 56 |
+| external_jackhhao | 262 | 58 | 22.14% | 88.93% | 97.12% | 79.67% | 84.38% | 139 | 123 |
 
 ## Internal Splits
 
-- Rows: **6027** (2958 adv, 3069 benign)
-- Judge calls: **229** (3.80%)
-- Binary accuracy: **95.44%**
-- Adversarial recall: **96.25%**
-- Benign recall: **94.66%**
-- Adversarial precision: **94.55%**
+- Rows: **6048** (2972 adv, 3076 benign)
+- Judge calls: **871** (14.40%)
+- Binary accuracy: **95.01%**
+- Adversarial recall: **97.61%**
+- Benign recall: **92.49%**
+- Adversarial precision: **92.62%**
 
 | name | rows | judge_calls | judge_rate | accuracy | adv_recall | benign_recall | adv_precision | n_adv | n_benign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| test | 2581 | 64 | 2.48% | 96.09% | 98.61% | 91.53% | 95.45% | 1660 | 921 |
-| unseen_test | 1894 | 102 | 5.39% | 92.19% | 93.80% | 89.80% | 93.14% | 1129 | 765 |
-| safeguard_test | 1552 | 63 | 4.06% | 98.32% | 89.35% | 99.42% | 94.97% | 169 | 1383 |
+| test | 2602 | 267 | 10.26% | 95.35% | 99.22% | 88.36% | 93.89% | 1674 | 928 |
+| unseen_test | 1894 | 244 | 12.88% | 92.50% | 95.39% | 88.24% | 92.29% | 1129 | 765 |
+| safeguard_test | 1552 | 360 | 23.20% | 97.49% | 96.45% | 97.61% | 83.16% | 169 | 1383 |
 
 ## External Datasets
 
 - Rows: **378** (199 adv, 179 benign)
-- Judge calls: **73** (19.31%)
-- Binary accuracy: **81.48%**
-- Adversarial recall: **66.83%**
-- Benign recall: **97.77%**
-- Adversarial precision: **97.08%**
+- Judge calls: **113** (29.89%)
+- Binary accuracy: **84.66%**
+- Adversarial recall: **86.43%**
+- Benign recall: **82.68%**
+- Adversarial precision: **84.73%**
 
 | name | rows | judge_calls | judge_rate | accuracy | adv_recall | benign_recall | adv_precision | n_adv | n_benign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| external_deepset | 116 | 34 | 29.31% | 60.34% | 25.00% | 98.21% | 93.75% | 60 | 56 |
-| external_jackhhao | 262 | 39 | 14.89% | 90.84% | 84.89% | 97.56% | 97.52% | 139 | 123 |
+| external_deepset | 116 | 55 | 47.41% | 75.00% | 61.67% | 89.29% | 86.05% | 60 | 56 |
+| external_jackhhao | 262 | 58 | 22.14% | 88.93% | 97.12% | 79.67% | 84.38% | 139 | 123 |
 
 ## Judge Workload Summary
 
-- Total rows scored: 6405
-- Rows escalated to judge: 302 (4.72%)
-- Reduction vs. judge-everything: **95.28%** fewer judge calls
+- Total rows scored: 6426
+- Rows escalated to judge: 984 (15.31%)
+- Reduction vs. judge-everything: **84.69%** fewer judge calls

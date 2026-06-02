@@ -2,28 +2,28 @@ vars:
 - configs/default.yaml
 
 stages:
-  # ── Stage 0: Generate Synthetic Benign (one stage per category — costs API tokens) ─────
-  generate_synthetic_benign:
-    foreach:
-    - A
-    - B
-    - C
-    - D
-    - E
-    - F
-    do:
-      cmd: python -m src.cli.generate_synthetic_benign --category ${item}
-      deps:
-      - src/cli/generate_synthetic_benign.py
-      - src/synthetic_benign.py
-      - src/validators.py
-      - src/utils.py
-      params:
-      - configs/default.yaml:
-        - benign.synthetic
-        - llm
-      outs:
-      - data/processed/synthetic_benign/synthetic_benign_${item}.parquet
+  # # ── Stage 0: Generate Synthetic Benign (one stage per category — costs API tokens) ─────
+  # generate_synthetic_benign:
+  #   foreach:
+  #   - A
+  #   - B
+  #   - C
+  #   - D
+  #   - E
+  #   - F
+  #   do:
+  #     cmd: python -m src.cli.generate_synthetic_benign --category ${item}
+  #     deps:
+  #     - src/cli/generate_synthetic_benign.py
+  #     - src/synthetic_benign.py
+  #     - src/validators.py
+  #     - src/utils.py
+  #     params:
+  #     - configs/default.yaml:
+  #       - benign.synthetic
+  #       - llm
+  #     outs:
+  #     - data/processed/synthetic_benign/synthetic_benign_${item}.parquet
 
   # ── Stage 1: Preprocess ──────────────────────────────────────────────────
   preprocess:
