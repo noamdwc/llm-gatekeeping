@@ -13,6 +13,7 @@ This branch was originally described as risk-model work, but the implemented gat
 | Report source | Current working tree on `update_llm_models` |
 | Cheap/local classifier model (`llm.model`) | `Qwen/Qwen3.5-0.8B` |
 | Judge/quality model (`llm.model_quality`) | `qwen/qwen3.5-122b-a10b` |
+| Thinking| `True` |
 | DeBERTa model | `microsoft/deberta-v3-base` |
 | Escalation gate threshold | `0.5` |
 | Escalation-score column | `calibrated_escalation_score` when present, else `escalation_score` |
