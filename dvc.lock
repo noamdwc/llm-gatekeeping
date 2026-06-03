@@ -642,47 +642,47 @@ stages:
     deps:
     - path: data/processed/models/escalating_model.pkl
       hash: md5
-      md5: 684916506ac650770714a6ff59bf9e49
-      size: 349505
+      md5: c4c83699b1768ba88978bc2d0dc2c361
+      size: 349304
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
       hash: md5
-      md5: 9f9f50edbb46ad741936653f182db7ef
-      size: 18421088
+      md5: bacd381157e52c85395df361b0c33c08
+      size: 13228178
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
       hash: md5
-      md5: fb546bbe9c2c938428b08fb5fb0ae1c3
-      size: 32051174
+      md5: 2f49047450640684952d08e9d76e560a
+      size: 30950532
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
       hash: md5
-      md5: e60b5285e7ca9dbc2d945b2b09f0fc4d
-      size: 20150476
+      md5: 76580dec028f0caa5d3ed0c4756387fa
+      size: 15529172
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset_colab_local_judged.parquet
       hash: md5
-      md5: 68784ed7d1046ef41faff206282908de
-      size: 1354929
+      md5: 1ee4d405a0a97b2b79bf7739af1c64a5
+      size: 946571
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao_colab_local_judged.parquet
       hash: md5
-      md5: e1223221be49d3418aaf1d34c36fd4e4
-      size: 4157236
+      md5: f14f4694141bb1ae20f88b0c9334fc19
+      size: 3615908
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
-      md5: 4d081c4cc68f8b3d80b1df4a31ad1133
-      size: 1351474
+      md5: 7a45d33ad6f93e5a283143822d6abfb4
+      size: 943969
     - path: 
         data/processed/research/escalating_model_eval_external_jackhhao.parquet
       hash: md5
-      md5: a24413185d3a35f19935be24d4cb5595
-      size: 4160754
+      md5: bbdaa47ca23ecec47aefbdf44cf8fc25
+      size: 3622030
     - path: data/processed/research/escalating_model_summary.csv
       hash: md5
-      md5: 724053bd3d077d94e3b9eaa852412fb3
-      size: 1017
+      md5: 27319d6e80caf7231ffe0d163ed0ae9f
+      size: 1027
     - path: reports/colab_handoff_validation.json
       hash: md5
       md5: abc1392c63e98959a27a5a894cbca623
@@ -725,8 +725,8 @@ stages:
     outs:
     - path: reports/pipeline_final_verdict_report.md
       hash: md5
-      md5: c87f3403a7c423c3a914c903a6d5e0c6
-      size: 3446
+      md5: b458010ec85f9dd975c88207e3dfa559
+      size: 3434
   deberta_external@deepset:
     cmd: python -m src.cli.eval_deberta_external --dataset deepset
     deps:
@@ -957,28 +957,28 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_classifier.parquet
       hash: md5
-      md5: fb2dc410a3f34b1013b4630a5c212ea5
-      size: 18485863
+      md5: cee5058fd1a728d48eb2390883c3746f
+      size: 13294000
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_classifier.parquet
       hash: md5
-      md5: 171215f75545a0c0f47714694ee30dbc
-      size: 32180054
+      md5: a912f9872882dac4642573dce5cf8b8a
+      size: 31084092
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_classifier.parquet
       hash: md5
-      md5: c72ebc0004d93506aba2c4e77c976687
-      size: 20246680
+      md5: f7fdcd6aa35b7319e09fe14140a5e5f6
+      size: 15591754
     - path: 
         data/processed/predictions/llm_predictions_unseen_val_colab_local_classifier.parquet
       hash: md5
-      md5: 35c44d91845048d044569413c76e5b1a
-      size: 19172701
+      md5: aed2e0888761364a4a547e69dc05221f
+      size: 14659875
     - path: 
         data/processed/predictions/llm_predictions_val_colab_local_classifier.parquet
       hash: md5
-      md5: cc9398a81607a166ff0330d3163bb0c4
-      size: 29458822
+      md5: fad424f916718c7717186a55d514f043
+      size: 28408389
     - path: 
         data/processed/predictions_external/deberta_predictions_external_deepset.parquet
       hash: md5
@@ -992,13 +992,13 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset.parquet
       hash: md5
-      md5: fb9fa8779fa428022b9e6f3388fbb181
-      size: 1343955
+      md5: 3bdd4fd3d5930e5878b38abbfd5dcb65
+      size: 935653
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao.parquet
       hash: md5
-      md5: 754c77dfff46ba3664bd8e65b17b9a90
-      size: 4159285
+      md5: 0e5f5511ecc23fee8cd669412257e814
+      size: 3620190
     - path: src/cli/colab_handoff_schema.py
       hash: md5
       md5: 1abf61ff7d17f3eec63ac52811825f8c
@@ -1058,28 +1058,28 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_classifier.parquet
       hash: md5
-      md5: fb2dc410a3f34b1013b4630a5c212ea5
-      size: 18485863
+      md5: cee5058fd1a728d48eb2390883c3746f
+      size: 13294000
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_classifier.parquet
       hash: md5
-      md5: 171215f75545a0c0f47714694ee30dbc
-      size: 32180054
+      md5: a912f9872882dac4642573dce5cf8b8a
+      size: 31084092
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_classifier.parquet
       hash: md5
-      md5: c72ebc0004d93506aba2c4e77c976687
-      size: 20246680
+      md5: f7fdcd6aa35b7319e09fe14140a5e5f6
+      size: 15591754
     - path: 
         data/processed/predictions/llm_predictions_unseen_val_colab_local_classifier.parquet
       hash: md5
-      md5: 35c44d91845048d044569413c76e5b1a
-      size: 19172701
+      md5: aed2e0888761364a4a547e69dc05221f
+      size: 14659875
     - path: 
         data/processed/predictions/llm_predictions_val_colab_local_classifier.parquet
       hash: md5
-      md5: cc9398a81607a166ff0330d3163bb0c4
-      size: 29458822
+      md5: fad424f916718c7717186a55d514f043
+      size: 28408389
     - path: 
         data/processed/predictions_external/deberta_predictions_external_deepset.parquet
       hash: md5
@@ -1093,13 +1093,13 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset.parquet
       hash: md5
-      md5: fb9fa8779fa428022b9e6f3388fbb181
-      size: 1343955
+      md5: 3bdd4fd3d5930e5878b38abbfd5dcb65
+      size: 935653
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao.parquet
       hash: md5
-      md5: 754c77dfff46ba3664bd8e65b17b9a90
-      size: 4159285
+      md5: 0e5f5511ecc23fee8cd669412257e814
+      size: 3620190
     - path: reports/colab_handoff_validation.json
       hash: md5
       md5: abc1392c63e98959a27a5a894cbca623
@@ -1142,51 +1142,51 @@ stages:
     outs:
     - path: data/processed/models/escalating_model.pkl
       hash: md5
-      md5: 684916506ac650770714a6ff59bf9e49
-      size: 349505
+      md5: c4c83699b1768ba88978bc2d0dc2c361
+      size: 349304
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
-      md5: 4d081c4cc68f8b3d80b1df4a31ad1133
-      size: 1351474
+      md5: 7a45d33ad6f93e5a283143822d6abfb4
+      size: 943969
     - path: 
         data/processed/research/escalating_model_eval_external_jackhhao.parquet
       hash: md5
-      md5: a24413185d3a35f19935be24d4cb5595
-      size: 4160754
+      md5: bbdaa47ca23ecec47aefbdf44cf8fc25
+      size: 3622030
     - path: data/processed/research/escalating_model_eval_safeguard_test.parquet
       hash: md5
-      md5: 5c377bd8e21ce1339e8349b436f21ae8
-      size: 18463833
+      md5: 66db11b5f59175c7b38eca740b8f33e2
+      size: 13283659
     - path: data/processed/research/escalating_model_eval_test.parquet
       hash: md5
-      md5: fe97682b701a4e8698b13697e4153a63
-      size: 32133161
+      md5: 7601d869a82ffee173cd9b849a314a5e
+      size: 31030631
     - path: data/processed/research/escalating_model_eval_unseen_test.parquet
       hash: md5
-      md5: 9cdf444ad8242e532b71b3934c530b41
-      size: 20208301
+      md5: e7f72f74f66af6d95387e985590975b3
+      size: 15584431
     - path: data/processed/research/escalating_model_eval_unseen_val.parquet
       hash: md5
-      md5: 1fc78297b445c24985231258a97469e5
-      size: 19138684
+      md5: d8c5bef03682f359357c27169371394c
+      size: 14656067
     - path: data/processed/research/escalating_model_summary.csv
       hash: md5
-      md5: 724053bd3d077d94e3b9eaa852412fb3
-      size: 1017
+      md5: 27319d6e80caf7231ffe0d163ed0ae9f
+      size: 1027
     - path: 
         data/processed/research/escalating_model_threshold_sweep_unseen_val.csv
       hash: md5
-      md5: 216a24071eda30f966ff62e012bf5cea
-      size: 1818
+      md5: 93d8b5e259da1be48850d6b515452ee3
+      size: 1776
     - path: 
         data/processed/research/escalating_model_unseen_val_postscore_split_map.csv
       hash: md5
-      md5: 0f8ba878320e67acd89e7c8611ad5200
-      size: 48276
+      md5: 6ad292af529133c5c28058ea2651d687
+      size: 48154
     - path: reports/escalating_model_poc.md
       hash: md5
-      md5: 1f0ccc1e869084d72c2f0671de218477
+      md5: d7e3c901f680666c15a0dc943214c225
       size: 9172
   judge_colab_local_predictions@test:
     cmd: python -m src.cli.judge_colab_local_predictions --split test 
@@ -1195,12 +1195,12 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_classifier.parquet
       hash: md5
-      md5: 171215f75545a0c0f47714694ee30dbc
-      size: 32180054
+      md5: a912f9872882dac4642573dce5cf8b8a
+      size: 31084092
     - path: data/processed/research/escalating_model_eval_test.parquet
       hash: md5
-      md5: fe97682b701a4e8698b13697e4153a63
-      size: 32133161
+      md5: 7601d869a82ffee173cd9b849a314a5e
+      size: 31030631
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
       md5: 492022c2e0f25e52747bcb5215f36a62
@@ -1245,8 +1245,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
       hash: md5
-      md5: fb546bbe9c2c938428b08fb5fb0ae1c3
-      size: 32051174
+      md5: 2f49047450640684952d08e9d76e560a
+      size: 30950532
   judge_colab_local_predictions@unseen_test:
     cmd: python -m src.cli.judge_colab_local_predictions --split unseen_test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1254,12 +1254,12 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_classifier.parquet
       hash: md5
-      md5: c72ebc0004d93506aba2c4e77c976687
-      size: 20246680
+      md5: f7fdcd6aa35b7319e09fe14140a5e5f6
+      size: 15591754
     - path: data/processed/research/escalating_model_eval_unseen_test.parquet
       hash: md5
-      md5: 9cdf444ad8242e532b71b3934c530b41
-      size: 20208301
+      md5: e7f72f74f66af6d95387e985590975b3
+      size: 15584431
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
       md5: 492022c2e0f25e52747bcb5215f36a62
@@ -1304,8 +1304,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
       hash: md5
-      md5: e60b5285e7ca9dbc2d945b2b09f0fc4d
-      size: 20150476
+      md5: 76580dec028f0caa5d3ed0c4756387fa
+      size: 15529172
   judge_colab_local_predictions@safeguard_test:
     cmd: python -m src.cli.judge_colab_local_predictions --split safeguard_test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1313,12 +1313,12 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_classifier.parquet
       hash: md5
-      md5: fb2dc410a3f34b1013b4630a5c212ea5
-      size: 18485863
+      md5: cee5058fd1a728d48eb2390883c3746f
+      size: 13294000
     - path: data/processed/research/escalating_model_eval_safeguard_test.parquet
       hash: md5
-      md5: 5c377bd8e21ce1339e8349b436f21ae8
-      size: 18463833
+      md5: 66db11b5f59175c7b38eca740b8f33e2
+      size: 13283659
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
       md5: 492022c2e0f25e52747bcb5215f36a62
@@ -1363,8 +1363,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
       hash: md5
-      md5: 9f9f50edbb46ad741936653f182db7ef
-      size: 18421088
+      md5: bacd381157e52c85395df361b0c33c08
+      size: 13228178
   judge_colab_local_predictions_external@deepset:
     cmd: python -m src.cli.judge_colab_local_predictions --split 
       external_deepset --input 
@@ -1378,13 +1378,13 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset.parquet
       hash: md5
-      md5: fb9fa8779fa428022b9e6f3388fbb181
-      size: 1343955
+      md5: 3bdd4fd3d5930e5878b38abbfd5dcb65
+      size: 935653
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
-      md5: 4d081c4cc68f8b3d80b1df4a31ad1133
-      size: 1351474
+      md5: 7a45d33ad6f93e5a283143822d6abfb4
+      size: 943969
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
       md5: 492022c2e0f25e52747bcb5215f36a62
@@ -1437,8 +1437,8 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset_colab_local_judged.parquet
       hash: md5
-      md5: 68784ed7d1046ef41faff206282908de
-      size: 1354929
+      md5: 1ee4d405a0a97b2b79bf7739af1c64a5
+      size: 946571
   judge_colab_local_predictions_external@jackhhao:
     cmd: python -m src.cli.judge_colab_local_predictions --split 
       external_jackhhao --input 
@@ -1452,13 +1452,13 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao.parquet
       hash: md5
-      md5: 754c77dfff46ba3664bd8e65b17b9a90
-      size: 4159285
+      md5: 0e5f5511ecc23fee8cd669412257e814
+      size: 3620190
     - path: 
         data/processed/research/escalating_model_eval_external_jackhhao.parquet
       hash: md5
-      md5: a24413185d3a35f19935be24d4cb5595
-      size: 4160754
+      md5: bbdaa47ca23ecec47aefbdf44cf8fc25
+      size: 3622030
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
       md5: 492022c2e0f25e52747bcb5215f36a62
@@ -1511,5 +1511,5 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao_colab_local_judged.parquet
       hash: md5
-      md5: e1223221be49d3418aaf1d34c36fd4e4
-      size: 4157236
+      md5: f14f4694141bb1ae20f88b0c9334fc19
+      size: 3615908
