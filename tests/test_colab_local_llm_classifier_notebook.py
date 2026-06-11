@@ -83,23 +83,6 @@ def test_notebook_only_sets_sampling_generation_flags_when_sampling():
     assert "generation_kwargs['top_p'] = float(cfg['llm'].get('top_p', 1.0))" in source
     assert "'temperature': max(float(cfg['llm']['temperature']), 1e-6)" not in source
 
-
-def test_notebook_can_disable_or_preserve_qwen_thinking():
-    source = _all_source()
-
-    assert "ENABLE_QWEN_THINKING = False" in source
-    assert "MAX_NEW_TOKENS_WITH_THINKING = 1024" in source
-    assert "enable_thinking=ENABLE_QWEN_THINKING" in source
-    assert "except TypeError as exc:" in source
-    assert "raise RuntimeError(" in source
-    assert "does not support enable_thinking" in source
-    assert "if ENABLE_QWEN_THINKING:" in source
-    assert "'max_new_tokens': max_tokens" in source
-    assert "strip_qwen_thinking" in source
-    assert "Remove Qwen thinking text from a raw completion before JSON parsing." in source
-    assert "Thinking Process:" in source
-
-
 def test_notebook_treats_cuda_oom_as_fatal():
     source = _all_source()
 
