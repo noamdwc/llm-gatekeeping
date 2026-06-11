@@ -76,7 +76,7 @@ benign:
 # NIM model names below are auto-translated to OpenAI equivalents when LLM_PROVIDER=openai.
 llm:
   model: "Qwen/Qwen3.5-0.8B"
-  model_quality: "qwen/qwen3.5-122b-a10b"
+  model_quality: "nvidia/nemotron-3-ultra-550b-a55b"
   temperature: 0
   max_concurrency: 1
   target_rpm: 30

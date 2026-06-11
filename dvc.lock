@@ -647,28 +647,28 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
       hash: md5
-      md5: bacd381157e52c85395df361b0c33c08
-      size: 13228178
+      md5: afb3f5ced77148a84ac26b23f433b233
+      size: 13231833
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
       hash: md5
-      md5: 2f49047450640684952d08e9d76e560a
-      size: 30950532
+      md5: 5c8e428994de32abfa6a89715f44cb82
+      size: 30957687
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
       hash: md5
-      md5: 76580dec028f0caa5d3ed0c4756387fa
-      size: 15529172
+      md5: fa8907f917d59c5f2c14e4518b1b82e6
+      size: 15537013
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset_colab_local_judged.parquet
       hash: md5
-      md5: 1ee4d405a0a97b2b79bf7739af1c64a5
-      size: 946571
+      md5: cc361992899f03213fb23ae53c248570
+      size: 951102
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao_colab_local_judged.parquet
       hash: md5
-      md5: f14f4694141bb1ae20f88b0c9334fc19
-      size: 3615908
+      md5: 1fb14ace80f3835e224b7688939e1a5a
+      size: 3620860
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
@@ -725,7 +725,7 @@ stages:
     outs:
     - path: reports/pipeline_final_verdict_report.md
       hash: md5
-      md5: b458010ec85f9dd975c88207e3dfa559
+      md5: 982a80f8c3b2ca8b083ebccf87f40184
       size: 3434
   deberta_external@deepset:
     cmd: python -m src.cli.eval_deberta_external --dataset deepset
@@ -1222,7 +1222,7 @@ stages:
           judge_threshold: 0.5
         llm:
           model: Qwen/Qwen3.5-0.8B
-          model_quality: qwen/qwen3.5-122b-a10b
+          model_quality: nvidia/nemotron-3-ultra-550b-a55b
           temperature: 0
           max_concurrency: 1
           target_rpm: 30
@@ -1245,8 +1245,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
       hash: md5
-      md5: 2f49047450640684952d08e9d76e560a
-      size: 30950532
+      md5: 5c8e428994de32abfa6a89715f44cb82
+      size: 30957687
   judge_colab_local_predictions@unseen_test:
     cmd: python -m src.cli.judge_colab_local_predictions --split unseen_test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1281,7 +1281,7 @@ stages:
           judge_threshold: 0.5
         llm:
           model: Qwen/Qwen3.5-0.8B
-          model_quality: qwen/qwen3.5-122b-a10b
+          model_quality: nvidia/nemotron-3-ultra-550b-a55b
           temperature: 0
           max_concurrency: 1
           target_rpm: 30
@@ -1304,8 +1304,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
       hash: md5
-      md5: 76580dec028f0caa5d3ed0c4756387fa
-      size: 15529172
+      md5: fa8907f917d59c5f2c14e4518b1b82e6
+      size: 15537013
   judge_colab_local_predictions@safeguard_test:
     cmd: python -m src.cli.judge_colab_local_predictions --split safeguard_test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1340,7 +1340,7 @@ stages:
           judge_threshold: 0.5
         llm:
           model: Qwen/Qwen3.5-0.8B
-          model_quality: qwen/qwen3.5-122b-a10b
+          model_quality: nvidia/nemotron-3-ultra-550b-a55b
           temperature: 0
           max_concurrency: 1
           target_rpm: 30
@@ -1363,8 +1363,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
       hash: md5
-      md5: bacd381157e52c85395df361b0c33c08
-      size: 13228178
+      md5: afb3f5ced77148a84ac26b23f433b233
+      size: 13231833
   judge_colab_local_predictions_external@deepset:
     cmd: python -m src.cli.judge_colab_local_predictions --split 
       external_deepset --input 
@@ -1414,7 +1414,7 @@ stages:
           judge_threshold: 0.5
         llm:
           model: Qwen/Qwen3.5-0.8B
-          model_quality: qwen/qwen3.5-122b-a10b
+          model_quality: nvidia/nemotron-3-ultra-550b-a55b
           temperature: 0
           max_concurrency: 1
           target_rpm: 30
@@ -1437,8 +1437,8 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset_colab_local_judged.parquet
       hash: md5
-      md5: 1ee4d405a0a97b2b79bf7739af1c64a5
-      size: 946571
+      md5: cc361992899f03213fb23ae53c248570
+      size: 951102
   judge_colab_local_predictions_external@jackhhao:
     cmd: python -m src.cli.judge_colab_local_predictions --split 
       external_jackhhao --input 
@@ -1488,7 +1488,7 @@ stages:
           judge_threshold: 0.5
         llm:
           model: Qwen/Qwen3.5-0.8B
-          model_quality: qwen/qwen3.5-122b-a10b
+          model_quality: nvidia/nemotron-3-ultra-550b-a55b
           temperature: 0
           max_concurrency: 1
           target_rpm: 30
@@ -1511,5 +1511,5 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao_colab_local_judged.parquet
       hash: md5
-      md5: f14f4694141bb1ae20f88b0c9334fc19
-      size: 3615908
+      md5: 1fb14ace80f3835e224b7688939e1a5a
+      size: 3620860

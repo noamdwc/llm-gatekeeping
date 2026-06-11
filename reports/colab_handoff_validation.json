@@ -4,21 +4,21 @@
       "classifier_path": "/Users/noamc/repos/llm-gatekeeping/data/processed/predictions/llm_predictions_val_colab_local_classifier.parquet",
       "deberta_path": "/Users/noamc/repos/llm-gatekeeping/data/processed/predictions/deberta_predictions_val.parquet",
       "name": "val",
-      "rows_classifier": 2557,
-      "rows_deberta": 2557,
+      "rows_classifier": 2535,
+      "rows_deberta": 2535,
       "rows_dropped_classifier_only": 0,
       "rows_dropped_deberta_only": 0,
-      "rows_joined": 2557
+      "rows_joined": 2535
     },
     {
       "classifier_path": "/Users/noamc/repos/llm-gatekeeping/data/processed/predictions/llm_predictions_test_colab_local_classifier.parquet",
       "deberta_path": "/Users/noamc/repos/llm-gatekeeping/data/processed/predictions/deberta_predictions_test.parquet",
       "name": "test",
-      "rows_classifier": 2581,
-      "rows_deberta": 2581,
+      "rows_classifier": 2602,
+      "rows_deberta": 2602,
       "rows_dropped_classifier_only": 0,
       "rows_dropped_deberta_only": 0,
-      "rows_joined": 2581
+      "rows_joined": 2602
     },
     {
       "classifier_path": "/Users/noamc/repos/llm-gatekeeping/data/processed/predictions/llm_predictions_unseen_val_colab_local_classifier.parquet",
