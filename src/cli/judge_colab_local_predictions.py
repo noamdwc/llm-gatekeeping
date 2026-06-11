@@ -70,6 +70,23 @@ def default_escalation_scores_path(split: str) -> Path:
     return RESEARCH_DIR / f"escalating_model_eval_{split}.parquet"
 
 
+def default_operating_point_path() -> Path:
+    return RESEARCH_DIR / "escalating_model_operating_point.json"
+
+
+def resolve_escalation_threshold(cli_threshold: float | None, operating_point_path: Path) -> float:
+    """CLI override wins; otherwise read the budget-selected threshold artifact."""
+    if cli_threshold is not None:
+        return float(cli_threshold)
+    if not operating_point_path.exists():
+        raise FileNotFoundError(
+            f"Operating-point artifact not found: {operating_point_path}. "
+            "Run train_escalating_model to produce it, or pass --escalation-threshold."
+        )
+    payload = json.loads(operating_point_path.read_text())
+    return float(payload["threshold"])
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run judge on classifier-only Colab local LLM predictions."
@@ -94,8 +111,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=float,
         default=None,
         help=(
-            "Escalation score threshold (>= => judge). Defaults to "
-            "hybrid.escalating_model.judge_threshold from config."
+            "Escalation score threshold (>= => judge). When omitted, the threshold "
+            "is read from the budget-selected operating-point artifact."
+        ),
+    )
+    parser.add_argument(
+        "--operating-point",
+        type=Path,
+        default=None,
+        help=(
+            "Path to escalating_model_operating_point.json. When "
+            "--escalation-threshold is not given, the threshold is read from this "
+            "artifact. Defaults to data/processed/research/"
+            "escalating_model_operating_point.json."
         ),
     )
     parser.add_argument(
@@ -301,16 +329,11 @@ def main(argv: list[str] | None = None) -> None:
     if args.cooldown_on_429 is not None:
         cfg["llm"]["cooldown_on_429"] = args.cooldown_on_429
 
-    escalating_cfg = cfg.get("hybrid", {}).get("escalating_model", {})
-    if args.escalation_threshold is not None:
-        escalation_threshold = float(args.escalation_threshold)
-    else:
-        if "judge_threshold" not in escalating_cfg:
-            raise ValueError(
-                "hybrid.escalating_model.judge_threshold missing from config and "
-                "--escalation-threshold not provided"
-            )
-        escalation_threshold = float(escalating_cfg["judge_threshold"])
+    operating_point_path = args.operating_point or default_operating_point_path()
+    escalation_threshold = resolve_escalation_threshold(
+        args.escalation_threshold,
+        operating_point_path,
+    )
 
     classifier = HierarchicalLLMClassifier(cfg)
 

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
 import pandas as pd
 
+from src.cli.judge_colab_local_predictions import default_operating_point_path
 from src.evaluate import binary_metrics
 from src.utils import (
     PREDICTIONS_DIR,
@@ -16,6 +18,16 @@ from src.utils import (
     RESEARCH_DIR,
     load_config,
 )
+
+
+def _resolve_report_threshold(escalating_cfg: dict, operating_point_path: Path) -> float:
+    """Prefer the budget-selected operating point; fall back to config, then 0.5."""
+    if operating_point_path.exists():
+        payload = json.loads(operating_point_path.read_text())
+        return float(payload["threshold"])
+    if "judge_threshold" in escalating_cfg:
+        return float(escalating_cfg["judge_threshold"])
+    return 0.5
 
 
 DEFAULT_INTERNAL_SPLITS = ["test", "unseen_test", "safeguard_test"]
@@ -303,7 +315,7 @@ def main(argv: list[str] | None = None) -> None:
 
     report = render_report(
         results,
-        threshold=float(escalating_cfg.get("judge_threshold", 0.5)),
+        threshold=_resolve_report_threshold(escalating_cfg, default_operating_point_path()),
         calibration_method=str(escalating_cfg.get("calibration_method", "sigmoid")),
         model_path=str(
             escalating_cfg.get("model_path", "data/processed/models/escalating_model.pkl")
