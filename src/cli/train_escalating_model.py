@@ -21,6 +21,7 @@ from src.escalating_model import (
     evaluate_escalating_split,
     evaluate_threshold_sweep,
     fit_score_calibrator,
+    select_hyperparameters,
     write_escalating_report,
 )
 from src.utils import (
@@ -200,10 +201,17 @@ def main(argv: list[str] | None = None) -> None:
         f"({train_ds.rows_dropped_colab_only} Colab-only dropped, "
         f"{train_ds.rows_dropped_deberta_only} DeBERTa-only dropped)"
     )
+    best_params = select_hyperparameters(
+        train_ds.X,
+        train_ds.y,
+        train_ds.df["prompt_hash"],
+    )
+    print(f"Selected escalating hyperparameters: {best_params}")
     model = EscalatingModel.train(
         train_ds.X,
         train_ds.y,
         feature_cols=list(ESCALATING_FEATURE_COLS),
+        params=best_params,
     )
     model.save(model_output)
     print(f"Saved escalating model to {model_output}")

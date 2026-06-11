@@ -156,6 +156,14 @@ def test_dataset_builds_group_a_and_i_features():
     assert (ds.df["prompt_nonascii_ratio"] <= 1).all()
 
 
+def test_dataset_X_matches_feature_cols_and_is_finite():
+    colab = _make_colab_df().copy()
+    colab["clf_token_logprobs"] = _clf_logprobs_json()
+    ds = EscalatingDataset(colab, _make_deberta_df())
+    assert list(ds.X.columns) == ESCALATING_FEATURE_COLS
+    assert np.isfinite(ds.X.to_numpy()).all()
+
+
 def test_select_hyperparameters_returns_valid_params_and_respects_groups():
     from src.escalating_model import select_hyperparameters, HYPERPARAM_GRID
 
