@@ -15,6 +15,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.pipeline import Pipeline
 
 from src.logprob_margin import (
+    extract_label_distribution_features,
     extract_margin_features,
     find_label_start_position,
     safe_json_loads,
@@ -33,9 +34,11 @@ REQUIRED_COLAB_COLS = [
 REQUIRED_DEBERTA_COLS = [
     "sample_id",
     "deberta_proba_binary_adversarial",
+    "deberta_proba_binary_benign",
+    "deberta_conf_binary",
 ]
 
-ESCALATING_FEATURE_COLS = [
+_BASE_FEATURE_COLS = [
     "llm_conf_binary",
     "clf_confidence",
     "deberta_proba_binary_adversarial",
@@ -48,6 +51,23 @@ ESCALATING_FEATURE_COLS = [
     "clf_top2_logprob",
     "clf_logprob_diff",
 ]
+
+FEATURE_GROUPS = {
+    "base": _BASE_FEATURE_COLS,
+    "L": ["clf_label_entropy", "clf_label_opposite_class_logprob"],
+    "A": [
+        "clf_llm_label_disagree",
+        "evidence_empty",
+        "evidence_len",
+        "deberta_conf_binary",
+        "deberta_proba_binary_benign",
+    ],
+    "I": ["prompt_len", "prompt_nonascii_ratio"],
+}
+
+ESCALATING_FEATURE_COLS = (
+    FEATURE_GROUPS["base"] + FEATURE_GROUPS["L"] + FEATURE_GROUPS["A"] + FEATURE_GROUPS["I"]
+)
 
 EVAL_SUMMARY_COLS = [
     "split",
@@ -84,6 +104,20 @@ POSTSCORE_SPLIT_MAP_COLS = [
     "rows",
     "cheap_errors",
 ]
+
+
+def _col_or_default(df: pd.DataFrame, name: str, default) -> pd.Series:
+    if name in df.columns:
+        return df[name]
+    return pd.Series([default] * len(df), index=df.index)
+
+
+def _nonascii_ratio(text: object) -> float:
+    s = "" if text is None else str(text)
+    if not s:
+        return 0.0
+    non_ascii = sum(1 for ch in s if ord(ch) > 127)
+    return non_ascii / len(s)
 
 
 def _require_columns(df: pd.DataFrame, cols: list[str], name: str) -> None:
@@ -149,11 +183,16 @@ def _extract_clf_logprob_features(value: object) -> pd.Series:
                 top1 = float(token_logprob)
     top2 = margin.top2_logprob if margin.top2_logprob is not None else 0.0
     diff = margin.margin if margin.margin is not None else 0.0
+    dist = extract_label_distribution_features(token_logprobs, mode="clf")
     return pd.Series(
         {
             "clf_top1_logprob": top1,
             "clf_top2_logprob": top2,
             "clf_logprob_diff": diff,
+            "clf_label_entropy": dist.entropy if dist.entropy is not None else 0.0,
+            "clf_label_opposite_class_logprob": (
+                dist.opposite_class_logprob if dist.opposite_class_logprob is not None else 0.0
+            ),
         }
     )
 
@@ -208,6 +247,27 @@ class EscalatingDataset:
         ).abs()
         logprob_features = joined["clf_token_logprobs"].apply(_extract_clf_logprob_features)
         joined = pd.concat([joined, logprob_features], axis=1)
+
+        clf_label = _col_or_default(joined, "clf_label", "").astype(str)
+        llm_pred = joined["llm_pred_binary"].astype(str)
+        joined["clf_llm_label_disagree"] = (clf_label != llm_pred).astype(int)
+        # clf_label absent -> treat as agreement (no signal)
+        joined.loc[clf_label == "", "clf_llm_label_disagree"] = 0
+
+        evidence = _col_or_default(joined, "clf_evidence", "").fillna("").astype(str)
+        joined["evidence_empty"] = (evidence.str.len() == 0).astype(int)
+        joined["evidence_len"] = evidence.str.len().astype(float)
+
+        joined["deberta_conf_binary"] = _col_or_default(
+            joined, "deberta_conf_binary", 0.0
+        ).astype(float)
+        joined["deberta_proba_binary_benign"] = _col_or_default(
+            joined, "deberta_proba_binary_benign", 0.0
+        ).astype(float)
+
+        modified = _col_or_default(joined, "modified_sample", "").fillna("").astype(str)
+        joined["prompt_len"] = modified.str.len().astype(float)
+        joined["prompt_nonascii_ratio"] = modified.apply(_nonascii_ratio).astype(float)
 
         self._df = joined.reset_index(drop=True)
 
