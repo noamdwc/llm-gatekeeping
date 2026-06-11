@@ -27,9 +27,12 @@ class ProviderConfig:
 
 # NIM model name → OpenAI equivalent
 _MODEL_MAP: dict[str, str] = {
-    "meta/llama-3.1-8b-instruct": "gpt-4o-mini",
-    "meta/llama-3.1-70b-instruct": "gpt-4o",
-    "nvidia/nv-embedqa-e5-v5": "text-embedding-3-small",
+    "Qwen/Qwen3-8B": "gpt-4o-mini",
+    "Qwen/Qwen3.5-0.8B": "gpt-4o-mini",
+    "deepseek-v4-pro": "gpt-4o",
+    "deepseek-ai/deepseek-v3.2": "gpt-4o",
+    "qwen/qwen3.5-122b-a10b": "gpt-4o",
+    "BAAI/bge-m3": "text-embedding-3-small",
 }
 
 

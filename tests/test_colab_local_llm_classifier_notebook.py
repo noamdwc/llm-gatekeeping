@@ -44,8 +44,8 @@ def test_notebook_code_cells_are_valid_python_or_colab_magics():
 def test_notebook_uses_current_classifier_model_and_transformers_backend():
     source = _all_source()
 
-    assert "MODEL_ID = 'meta/llama-3.1-8b-instruct'" in source
-    assert "HF_MODEL_ID = 'meta-llama/Llama-3.1-8B-Instruct'" in source
+    assert "MODEL_ID = 'Qwen/Qwen3.5-9B'" in source
+    assert "HF_MODEL_ID = 'Qwen/Qwen3.5-9B'" in source
     assert "MODEL_PROVIDER_NAME = 'transformers-local'" in source
     assert "MAX_MODEL_LEN = 4096" in source
     assert "AutoTokenizer.from_pretrained" in source
@@ -82,7 +82,6 @@ def test_notebook_only_sets_sampling_generation_flags_when_sampling():
     )
     assert "generation_kwargs['top_p'] = float(cfg['llm'].get('top_p', 1.0))" in source
     assert "'temperature': max(float(cfg['llm']['temperature']), 1e-6)" not in source
-
 
 def test_notebook_treats_cuda_oom_as_fatal():
     source = _all_source()

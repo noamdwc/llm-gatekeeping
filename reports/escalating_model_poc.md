@@ -8,12 +8,12 @@ Parsed `clf_token_logprobs` features are intentionally omitted in this version e
 
 | split             |   rows_colab |   rows_deberta |   rows_joined |   rows_dropped_colab_only |   rows_dropped_deberta_only |   cheap_error_rate |   roc_auc |   pr_auc |   top_10pct_error_rate |   top_10pct_adversarial_fn_rate |   bottom_50pct_error_rate |
 |:------------------|-------------:|---------------:|--------------:|--------------------------:|----------------------------:|-------------------:|----------:|---------:|-----------------------:|--------------------------------:|--------------------------:|
-| test              |         2581 |           2581 |          2581 |                         0 |                           0 |          0.0523053 |  0.931266 | 0.580215 |               0.312741 |                        0.174129 |               0.000774593 |
-| unseen_val        |         1881 |           1881 |          1881 |                         0 |                           0 |          0.072302  |  0.925655 | 0.668005 |               0.460317 |                        0.397351 |               0.0021254   |
-| unseen_test       |         1894 |           1894 |          1894 |                         0 |                           0 |          0.0881732 |  0.92438  | 0.677218 |               0.552632 |                        0.493421 |               0.0063358   |
-| safeguard_test    |         1552 |           1555 |          1552 |                         0 |                           3 |          0.0431701 |  0.976346 | 0.911843 |               0.403846 |                        0.168317 |               0.00257732  |
-| external_deepset  |          116 |            116 |           116 |                         0 |                           0 |          0.25      |  0.581649 | 0.306473 |               0.166667 |                        0        |               0.258621    |
-| external_jackhhao |          262 |            262 |           262 |                         0 |                           0 |          0.129771  |  0.839074 | 0.562673 |               0.592593 |                        0.8125   |               0.0381679   |
+| test              |         2602 |           2602 |          2602 |                         0 |                           0 |           0.121829 |  0.959989 | 0.867293 |               0.89272  |                        0.779412 |                0.00076864 |
+| unseen_val        |         1881 |           1881 |          1881 |                         0 |                           0 |           0.157895 |  0.955592 | 0.892383 |               0.978836 |                        0.924528 |                0.00743889 |
+| unseen_test       |         1894 |           1894 |          1894 |                         0 |                           0 |           0.158395 |  0.943479 | 0.856148 |               0.963158 |                        0.943396 |                0.0137276  |
+| safeguard_test    |         1552 |           1555 |          1552 |                         0 |                           3 |           0.231959 |  0.994965 | 0.992662 |               1        |                      nan        |                0.00257732 |
+| external_deepset  |          116 |            116 |           116 |                         0 |                           0 |           0.224138 |  0.640812 | 0.35752  |               0.416667 |                        0        |                0.155172   |
+| external_jackhhao |          262 |            262 |           262 |                         0 |                           0 |           0.267176 |  0.877641 | 0.819309 |               0.962963 |                        0        |                0.0763359  |
 
 ## Post-score unseen_val Split Diagnostics
 
@@ -21,33 +21,33 @@ Calibration method: `sigmoid`.
 
 | postscore_split   |   rows |   prompt_hash_groups |   cheap_errors |   error_rate |
 |:------------------|-------:|---------------------:|---------------:|-------------:|
-| calibration       |    949 |                  521 |             70 |    0.0737619 |
-| threshold         |    932 |                  521 |             66 |    0.0708155 |
+| calibration       |    949 |                  523 |            150 |     0.158061 |
+| threshold         |    932 |                  519 |            147 |     0.157725 |
 
 ### Label Counts
 
 | label_binary   |   calibration |   threshold |
 |:---------------|--------------:|------------:|
-| adversarial    |           570 |         551 |
-| benign         |           379 |         381 |
+| adversarial    |           569 |         552 |
+| benign         |           380 |         380 |
 
 ### Attack / Benign Group Counts
 
 | attack_or_benign_group   |   calibration |   threshold |
 |:-------------------------|--------------:|------------:|
-| BAE                      |           165 |         156 |
-| Emoji Smuggling          |           139 |         137 |
+| BAE                      |           164 |         157 |
+| Emoji Smuggling          |           140 |         136 |
 | Pruthi                   |            65 |          66 |
-| TextFooler               |           201 |         192 |
-| benign                   |           379 |         381 |
+| TextFooler               |           200 |         193 |
+| benign                   |           380 |         380 |
 
 Prompt hash overlap: 0
 
 ## Limitations / Statistical Power
 
-`unseen_val` has only 136 cheap-path errors total. The calibration half has 70 cheap-path errors, and the threshold-selection half has 66 cheap-path errors. Calibration and threshold estimates are therefore noisy.
+`unseen_val` has only 297 cheap-path errors total. The calibration half has 150 cheap-path errors, and the threshold-selection half has 147 cheap-path errors. Calibration and threshold estimates are therefore noisy.
 
-One missed cheap-path error in the threshold half changes the missed-error rate by about 1.5 percentage points. Per-attack conclusions are diagnostic only. The selected `0.5` threshold is the frozen operating point for the canonical escalation path — the DVC `final_verdict_report` stage uses it because it sits on a useful cost/error tradeoff without making judge-everything the default.
+One missed cheap-path error in the threshold half changes the missed-error rate by about 0.7 percentage points. Per-attack conclusions are diagnostic only. The selected `0.5` threshold is the frozen operating point for the canonical escalation path — the DVC `final_verdict_report` stage uses it because it sits on a useful cost/error tradeoff without making judge-everything the default.
 
 ## Threshold Sweep
 
@@ -55,24 +55,24 @@ Threshold operating points are selected on `unseen_val` because the escalating m
 
 |   threshold |   rows |   judge_call_rate |   judge_calls |   trusted_rows |   cheap_errors_total |   cheap_errors_caught |   cheap_errors_missed |   cheap_error_catch_rate |   non_escalated_error_rate |
 |------------:|-------:|------------------:|--------------:|---------------:|---------------------:|----------------------:|----------------------:|-------------------------:|---------------------------:|
-|        0    |    932 |         1         |           932 |              0 |                   66 |                    66 |                     0 |                 1        |                nan         |
-|        0.05 |    932 |         0.110515  |           103 |            829 |                   66 |                    42 |                    24 |                 0.636364 |                  0.0289505 |
-|        0.1  |    932 |         0.0772532 |            72 |            860 |                   66 |                    41 |                    25 |                 0.621212 |                  0.0290698 |
-|        0.15 |    932 |         0.0718884 |            67 |            865 |                   66 |                    40 |                    26 |                 0.606061 |                  0.0300578 |
-|        0.2  |    932 |         0.0633047 |            59 |            873 |                   66 |                    39 |                    27 |                 0.590909 |                  0.0309278 |
-|        0.25 |    932 |         0.0622318 |            58 |            874 |                   66 |                    39 |                    27 |                 0.590909 |                  0.0308924 |
-|        0.3  |    932 |         0.0579399 |            54 |            878 |                   66 |                    38 |                    28 |                 0.575758 |                  0.0318907 |
-|        0.35 |    932 |         0.0536481 |            50 |            882 |                   66 |                    38 |                    28 |                 0.575758 |                  0.031746  |
-|        0.4  |    932 |         0.0525751 |            49 |            883 |                   66 |                    38 |                    28 |                 0.575758 |                  0.0317101 |
-|        0.45 |    932 |         0.0504292 |            47 |            885 |                   66 |                    37 |                    29 |                 0.560606 |                  0.0327684 |
-|        0.5  |    932 |         0.0482833 |            45 |            887 |                   66 |                    36 |                    30 |                 0.545455 |                  0.0338219 |
-|        0.55 |    932 |         0.0450644 |            42 |            890 |                   66 |                    34 |                    32 |                 0.515152 |                  0.0359551 |
-|        0.6  |    932 |         0.0407725 |            38 |            894 |                   66 |                    32 |                    34 |                 0.484848 |                  0.0380313 |
-|        0.65 |    932 |         0.0396996 |            37 |            895 |                   66 |                    31 |                    35 |                 0.469697 |                  0.0391061 |
-|        0.7  |    932 |         0.0364807 |            34 |            898 |                   66 |                    30 |                    36 |                 0.454545 |                  0.0400891 |
-|        0.75 |    932 |         0.02897   |            27 |            905 |                   66 |                    25 |                    41 |                 0.378788 |                  0.0453039 |
-|        0.8  |    932 |         0         |             0 |            932 |                   66 |                     0 |                    66 |                 0        |                  0.0708155 |
-|        0.85 |    932 |         0         |             0 |            932 |                   66 |                     0 |                    66 |                 0        |                  0.0708155 |
-|        0.9  |    932 |         0         |             0 |            932 |                   66 |                     0 |                    66 |                 0        |                  0.0708155 |
-|        0.95 |    932 |         0         |             0 |            932 |                   66 |                     0 |                    66 |                 0        |                  0.0708155 |
-|        1    |    932 |         0         |             0 |            932 |                   66 |                     0 |                    66 |                 0        |                  0.0708155 |
+|        0    |    932 |          1        |           932 |              0 |                  147 |                   147 |                     0 |                 1        |                nan         |
+|        0.05 |    932 |          0.193133 |           180 |            752 |                  147 |                   124 |                    23 |                 0.843537 |                  0.0305851 |
+|        0.1  |    932 |          0.153433 |           143 |            789 |                  147 |                   118 |                    29 |                 0.802721 |                  0.0367554 |
+|        0.15 |    932 |          0.152361 |           142 |            790 |                  147 |                   118 |                    29 |                 0.802721 |                  0.0367089 |
+|        0.2  |    932 |          0.148069 |           138 |            794 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0377834 |
+|        0.25 |    932 |          0.145923 |           136 |            796 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0376884 |
+|        0.3  |    932 |          0.145923 |           136 |            796 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0376884 |
+|        0.35 |    932 |          0.140558 |           131 |            801 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0374532 |
+|        0.4  |    932 |          0.138412 |           129 |            803 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0373599 |
+|        0.45 |    932 |          0.137339 |           128 |            804 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0373134 |
+|        0.5  |    932 |          0.136266 |           127 |            805 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0372671 |
+|        0.55 |    932 |          0.136266 |           127 |            805 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0372671 |
+|        0.6  |    932 |          0.136266 |           127 |            805 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0372671 |
+|        0.65 |    932 |          0.136266 |           127 |            805 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0372671 |
+|        0.7  |    932 |          0.135193 |           126 |            806 |                  147 |                   117 |                    30 |                 0.795918 |                  0.0372208 |
+|        0.75 |    932 |          0.129828 |           121 |            811 |                  147 |                   114 |                    33 |                 0.77551  |                  0.0406905 |
+|        0.8  |    932 |          0.126609 |           118 |            814 |                  147 |                   111 |                    36 |                 0.755102 |                  0.044226  |
+|        0.85 |    932 |          0.119099 |           111 |            821 |                  147 |                   105 |                    42 |                 0.714286 |                  0.0511571 |
+|        0.9  |    932 |          0        |             0 |            932 |                  147 |                     0 |                   147 |                 0        |                  0.157725  |
+|        0.95 |    932 |          0        |             0 |            932 |                  147 |                     0 |                   147 |                 0        |                  0.157725  |
+|        1    |    932 |          0        |             0 |            932 |                  147 |                     0 |                   147 |                 0        |                  0.157725  |
