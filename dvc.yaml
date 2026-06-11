@@ -154,6 +154,7 @@ stages:
       deps:
       - data/processed/predictions/llm_predictions_${item}_colab_local_classifier.parquet
       - data/processed/research/escalating_model_eval_${item}.parquet
+      - data/processed/research/escalating_model_operating_point.json
       - src/cli/judge_colab_local_predictions.py
       - src/llm_classifier/
       - src/utils.py
@@ -227,6 +228,7 @@ stages:
     - data/processed/research/escalating_model_summary.csv
     - data/processed/research/escalating_model_unseen_val_postscore_split_map.csv
     - data/processed/research/escalating_model_threshold_sweep_unseen_val.csv
+    - data/processed/research/escalating_model_operating_point.json
     - reports/escalating_model_poc.md:
         cache: false
 
@@ -242,6 +244,7 @@ stages:
       deps:
       - data/processed/predictions_external/llm_predictions_external_${key}.parquet
       - data/processed/research/escalating_model_eval_external_${key}.parquet
+      - data/processed/research/escalating_model_operating_point.json
       - src/cli/judge_colab_local_predictions.py
       - src/llm_classifier/
       - src/utils.py
@@ -258,8 +261,10 @@ stages:
     cmd: python -m src.cli.final_verdict_report --config configs/default.yaml
     deps:
     - src/cli/final_verdict_report.py
+    - src/cli/judge_colab_local_predictions.py
     - src/evaluate.py
     - src/utils.py
+    - data/processed/research/escalating_model_operating_point.json
     - data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
     - data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
     - data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
