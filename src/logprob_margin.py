@@ -10,6 +10,82 @@ from typing import Any
 
 DEFAULT_THRESHOLD_GRID = [round(x * 0.5, 2) for x in range(13)]
 
+_CLASS_PREFIXES = {"adversarial": "adv", "benign": "ben"}
+_OPPOSITE_LOGPROB_FLOOR = -20.0
+
+
+@dataclass
+class LabelDistFeatures:
+    """Label-token distribution features for one classifier output."""
+
+    entropy: float | None = None
+    opposite_class_logprob: float | None = None
+
+
+def _normalize_token(tok: Any) -> str:
+    if not isinstance(tok, str):
+        return ""
+    return tok.strip().strip('"').strip().lower()
+
+
+def _classify_token(tok: Any) -> str | None:
+    norm = _normalize_token(tok)
+    for cls, prefix in _CLASS_PREFIXES.items():
+        if norm.startswith(prefix):
+            return cls
+    return None
+
+
+def extract_label_distribution_features(
+    token_logprobs: list[dict] | None,
+    mode: str = "clf",
+) -> LabelDistFeatures:
+    """Entropy over the label-token top-k and the opposite-class logprob.
+
+    Only the label-value token carries the binary decision uncertainty, so we
+    stay at that position rather than aggregating the whole sequence.
+    """
+    label_idx = find_label_start_position(token_logprobs, mode=mode)
+    if label_idx is None or token_logprobs is None or label_idx >= len(token_logprobs):
+        return LabelDistFeatures()
+    payload = token_logprobs[label_idx] or {}
+    items = payload.get("top_logprobs") or []
+    logprobs = [
+        float(it["logprob"])
+        for it in items
+        if isinstance(it, dict) and isinstance(it.get("logprob"), (int, float))
+    ]
+    if not logprobs:
+        return LabelDistFeatures()
+
+    probs = [math.exp(lp) for lp in logprobs]
+    total = sum(probs)
+    entropy = None
+    if total > 0:
+        norm = [p / total for p in probs]
+        entropy = -sum(p * math.log(p) for p in norm if p > 0)
+
+    predicted_cls = None
+    for it in items:
+        if isinstance(it, dict):
+            predicted_cls = _classify_token(it.get("token"))
+            if predicted_cls:
+                break
+
+    opposite_logprob = None
+    if predicted_cls is not None:
+        opposite_cls = "benign" if predicted_cls == "adversarial" else "adversarial"
+        for it in items:
+            if isinstance(it, dict) and _classify_token(it.get("token")) == opposite_cls:
+                lp = it.get("logprob")
+                if isinstance(lp, (int, float)):
+                    opposite_logprob = float(lp)
+                    break
+        if opposite_logprob is None:
+            opposite_logprob = _OPPOSITE_LOGPROB_FLOOR
+
+    return LabelDistFeatures(entropy=entropy, opposite_class_logprob=opposite_logprob)
+
 
 @dataclass
 class MarginFeatures:
