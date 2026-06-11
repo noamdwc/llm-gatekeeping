@@ -1,0 +1,10 @@
+# Escalating Model Feature Ablation
+
+Grouped-CV (prompt_hash) PR-AUC/ROC-AUC on `val` per feature-group variant, plus held-out per-split AUCs. Selection metric is `cv_pr_auc`.
+
+| variant    |   n_features | params                                                                            |   cv_pr_auc |   cv_roc_auc |   test_roc_auc |   test_pr_auc |   unseen_val_roc_auc |   unseen_val_pr_auc |   unseen_test_roc_auc |   unseen_test_pr_auc |   safeguard_test_roc_auc |   safeguard_test_pr_auc |
+|:-----------|-------------:|:----------------------------------------------------------------------------------|------------:|-------------:|---------------:|--------------:|---------------------:|--------------------:|----------------------:|---------------------:|-------------------------:|------------------------:|
+| base       |           11 | {'num_leaves': 31, 'min_child_samples': 50, 'reg_lambda': 1, 'n_estimators': 300} |    0.879502 |     0.958835 |       0.958149 |      0.863226 |             0.950694 |            0.88998  |              0.939904 |             0.849788 |                 0.994669 |                0.992904 |
+| base+L     |           13 | {'num_leaves': 31, 'min_child_samples': 50, 'reg_lambda': 1, 'n_estimators': 300} |    0.879389 |     0.958051 |       0.957879 |      0.862304 |             0.951378 |            0.889179 |              0.941108 |             0.851715 |                 0.995918 |                0.993742 |
+| base+L+A   |           18 | {'num_leaves': 31, 'min_child_samples': 20, 'reg_lambda': 1, 'n_estimators': 300} |    0.878222 |     0.955023 |       0.958071 |      0.86602  |             0.954478 |            0.896615 |              0.93762  |             0.846859 |                 0.996717 |                0.99421  |
+| base+L+A+I |           20 | {'num_leaves': 31, 'min_child_samples': 20, 'reg_lambda': 1, 'n_estimators': 300} |    0.878916 |     0.955352 |       0.962109 |      0.87247  |             0.951912 |            0.895362 |              0.930698 |             0.842242 |                 0.995892 |                0.993934 |

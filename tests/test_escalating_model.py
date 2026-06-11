@@ -156,6 +156,36 @@ def test_dataset_builds_group_a_and_i_features():
     assert (ds.df["prompt_nonascii_ratio"] <= 1).all()
 
 
+def _make_deberta_df_for(colab_df: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for i, sid in enumerate(colab_df["sample_id"]):
+        rows.append(_deberta_row(str(sid), 0.15 + (i % 8) * 0.09))
+    out = pd.DataFrame(rows)
+    out["label_binary"] = colab_df["label_binary"].to_numpy()
+    out["attack_name"] = colab_df.get("attack_name", pd.Series([None] * len(colab_df))).to_numpy()
+    out["prompt_hash"] = colab_df.get(
+        "prompt_hash", pd.Series([f"h{i}" for i in range(len(colab_df))])
+    ).to_numpy()
+    return out
+
+
+def test_run_feature_ablation_emits_all_variants():
+    from src.escalating_model import run_feature_ablation
+
+    colab = _make_colab_df().copy()
+    colab["clf_token_logprobs"] = _clf_logprobs_json()
+    colab = pd.concat([colab] * 30, ignore_index=True)
+    colab["sample_id"] = [f"s{i}" for i in range(len(colab))]
+    colab["prompt_hash"] = [f"h{i % 25}" for i in range(len(colab))]
+    deberta = _make_deberta_df_for(colab)
+    train_ds = EscalatingDataset(colab, deberta)
+    result = run_feature_ablation(train_ds, {"test": train_ds})
+    variants = set(result["variant"])
+    assert {"base", "base+L", "base+L+A", "base+L+A+I"}.issubset(variants)
+    assert "cv_pr_auc" in result.columns
+    assert "test_roc_auc" in result.columns
+
+
 def test_dataset_X_matches_feature_cols_and_is_finite():
     colab = _make_colab_df().copy()
     colab["clf_token_logprobs"] = _clf_logprobs_json()

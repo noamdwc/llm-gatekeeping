@@ -344,6 +344,64 @@ def select_hyperparameters(
     return best_params
 
 
+ABLATION_VARIANTS = [
+    ("base", ["base"]),
+    ("base+L", ["base", "L"]),
+    ("base+L+A", ["base", "L", "A"]),
+    ("base+L+A+I", ["base", "L", "A", "I"]),
+]
+
+
+def _variant_feature_cols(group_keys: list[str]) -> list[str]:
+    cols: list[str] = []
+    for key in group_keys:
+        cols.extend(FEATURE_GROUPS[key])
+    return cols
+
+
+def run_feature_ablation(
+    train_ds: "EscalatingDataset",
+    eval_datasets: dict[str, "EscalatingDataset"],
+    n_splits: int = 5,
+) -> pd.DataFrame:
+    """Train each feature-group variant; report grouped-CV + per-split AUCs."""
+    groups = train_ds.df["prompt_hash"]
+    rows = []
+    for variant, group_keys in ABLATION_VARIANTS:
+        cols = _variant_feature_cols(group_keys)
+        X = train_ds.df[cols].astype(float).fillna(0.0)
+        y = train_ds.y
+        params = select_hyperparameters(X, y, groups, n_splits=n_splits)
+
+        gkf = GroupKFold(n_splits=min(n_splits, len(np.unique(groups))))
+        cv_pr, cv_roc = [], []
+        y_arr = np.asarray(y).astype(int)
+        groups_arr = np.asarray(groups)
+        for tr, va in gkf.split(X, y_arr, groups_arr):
+            if len(np.unique(y_arr[tr])) < 2 or int(y_arr[va].sum()) == 0:
+                continue
+            m = _make_lgbm(params)
+            m.fit(X.iloc[tr], y_arr[tr])
+            p = m.predict_proba(X.iloc[va])[:, 1]
+            cv_pr.append(average_precision_score(y_arr[va], p))
+            cv_roc.append(roc_auc_score(y_arr[va], p))
+
+        model = EscalatingModel.train(X, y, feature_cols=cols, params=params)
+        row = {
+            "variant": variant,
+            "n_features": len(cols),
+            "params": str(params),
+            "cv_pr_auc": float(np.mean(cv_pr)) if cv_pr else None,
+            "cv_roc_auc": float(np.mean(cv_roc)) if cv_roc else None,
+        }
+        for split, ds in eval_datasets.items():
+            scores = model.pipeline.predict_proba(ds.df[cols].astype(float).fillna(0.0))[:, 1]
+            row[f"{split}_roc_auc"] = _safe_auc(ds.y, scores)
+            row[f"{split}_pr_auc"] = _safe_pr_auc(ds.y, scores)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 class EscalatingModel:
     """Trained escalating model that emits P(cheap path is wrong)."""
 
