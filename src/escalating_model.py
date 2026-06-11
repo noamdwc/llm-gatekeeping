@@ -743,6 +743,8 @@ def write_escalating_report(
     threshold_sweep_df: pd.DataFrame | None = None,
     postscore_split_diagnostics: dict | None = None,
     calibration_method: str = "sigmoid",
+    operating_point: dict | None = None,
+    aurc_by_split: dict | None = None,
 ) -> None:
     """Write the compact markdown report for the escalating model."""
     path = Path(path)
@@ -752,8 +754,8 @@ def write_escalating_report(
         "",
         "This model estimates `P(cheap path is wrong)` from Colab/local "
         "classifier output and DeBERTa output. The canonical final-verdict "
-        "pipeline uses `hybrid.escalating_model.judge_threshold` to decide "
-        "which cheap-classifier rows are escalated to the stronger judge.",
+        "pipeline uses a budget-selected operating point (see `judge_budget`) to "
+        "decide which cheap-classifier rows are escalated to the stronger judge.",
         "",
         "Parsed `clf_token_logprobs` features are intentionally omitted in this "
         "version except for top-1, top-2, and top-1 minus top-2 label-token "
@@ -819,4 +821,26 @@ def write_escalating_report(
                 "",
             ]
         )
+    if operating_point is not None:
+        report.extend(
+            [
+                "## Operating point (budget-selected)",
+                "",
+                f"- budget: {operating_point['budget']:.3f}",
+                f"- threshold: {operating_point['threshold']:.4f}",
+                f"- realized_coverage: {operating_point['realized_coverage']:.4f}",
+                f"- judge_call_rate: {operating_point['judge_call_rate']:.4f}",
+                f"- trusted_risk: {operating_point['trusted_risk']:.4f}",
+                f"- adv_fn_trusted_risk: {operating_point['adv_fn_trusted_risk']:.4f}",
+                "",
+            ]
+        )
+    if aurc_by_split:
+        report.append("## AURC by split (lower is better)")
+        report.append("")
+        report.append("| split | AURC |")
+        report.append("| --- | --- |")
+        for split, aurc in aurc_by_split.items():
+            report.append(f"| {split} | {aurc:.4f} |")
+        report.append("")
     path.write_text("\n".join(report))

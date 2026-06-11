@@ -6,13 +6,16 @@ import json
 from src.escalating_model import (
     ESCALATING_FEATURE_COLS,
     EVAL_SUMMARY_COLS,
+    FEATURE_GROUPS,
     THRESHOLD_SWEEP_COLS,
     EscalatingDataset,
     EscalatingModel,
     build_postscore_split_map,
     evaluate_escalating_split,
     evaluate_threshold_sweep,
+    write_escalating_report,
 )
+import src.cli.train_escalating_model as train_escalating_module
 from src.cli.train_escalating_model import main as train_escalating_main
 
 
@@ -689,3 +692,37 @@ class TestTrainEscalatingModelCli:
         assert "Prompt hash overlap: 0" in report
         assert "Limitations / Statistical Power" in report
         assert "Threshold Sweep" in report
+
+
+def test_trainer_uses_base_feature_set():
+    # Ablation proved L/A/I add ~zero CV signal; the canonical model trains on base only.
+    assert train_escalating_module.CANONICAL_FEATURE_COLS == FEATURE_GROUPS["base"]
+    assert len(train_escalating_module.CANONICAL_FEATURE_COLS) == 11
+
+
+def test_report_includes_risk_coverage_section(tmp_path):
+    summary_df = pd.DataFrame(
+        [["test"] + [0] * (len(EVAL_SUMMARY_COLS) - 1)],
+        columns=EVAL_SUMMARY_COLS,
+    )
+    report_path = tmp_path / "report.md"
+    write_escalating_report(
+        summary_df,
+        report_path,
+        threshold_sweep_df=None,
+        postscore_split_diagnostics=None,
+        calibration_method="sigmoid",
+        operating_point={
+            "budget": 0.1,
+            "threshold": 0.42,
+            "realized_coverage": 0.9,
+            "judge_call_rate": 0.1,
+            "trusted_risk": 0.03,
+            "adv_fn_trusted_risk": 0.01,
+        },
+        aurc_by_split={"test": 0.05, "unseen_test": 0.06},
+    )
+    text = report_path.read_text()
+    assert "Operating point" in text
+    assert "AURC" in text
+    assert "0.42" in text

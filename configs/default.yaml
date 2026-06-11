@@ -161,10 +161,11 @@ hybrid:
     # Post-score calibration for unseen_val threshold selection. Use "isotonic"
     # only for explicit experiments; sigmoid/Platt is the default.
     calibration_method: "sigmoid"
-    # Operating point used by judge_colab_local_predictions to decide which
-    # cheap-classifier rows to escalate. Rows with (calibrated_)escalation_score
-    # >= this threshold are sent to the judge; all others are trusted.
-    judge_threshold: 0.5
+    # Max fraction of cheap-classifier rows the operator allows escalating to the
+    # judge. The trainer picks the score threshold meeting this budget on the
+    # unseen_val threshold half and writes escalating_model_operating_point.json,
+    # which the downstream judge stage reads. Replaces the old magic judge_threshold.
+    judge_budget: 0.10
 
 # Evaluation
 evaluation:
