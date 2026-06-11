@@ -3,7 +3,7 @@
 ## Context
 
 The judge/quality model was changed to `nvidia/nemotron-3-ultra-550b-a55b` in `configs/default.yaml`.
-The cheap/local classifier remains `Qwen/Qwen3.5-0.8B`, and the canonical escalation threshold remains `0.5`.
+The cheap/local classifier artifacts were generated with `Qwen/Qwen3.5-9B`, and the canonical escalation threshold remains `0.5`.
 
 This note compares OOD metrics from the external datasets:
 
@@ -105,4 +105,3 @@ If Nemotron remains attractive for cost, latency, or availability reasons, the n
 be a targeted audit of the `external_deepset` adversarial rows that flipped from caught to missed.
 That audit should identify whether the failures are prompt-style sensitivity, instruction-following
 overcompliance, label-format parsing, or a stricter interpretation of what counts as adversarial.
-
