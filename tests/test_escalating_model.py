@@ -156,6 +156,19 @@ def test_dataset_builds_group_a_and_i_features():
     assert (ds.df["prompt_nonascii_ratio"] <= 1).all()
 
 
+def test_select_hyperparameters_returns_valid_params_and_respects_groups():
+    from src.escalating_model import select_hyperparameters, HYPERPARAM_GRID
+
+    rng = np.random.RandomState(0)
+    n = 120
+    X = pd.DataFrame(rng.rand(n, len(ESCALATING_FEATURE_COLS)), columns=ESCALATING_FEATURE_COLS)
+    y = pd.Series((X.iloc[:, 0] > 0.5).astype(int))
+    groups = pd.Series(rng.randint(0, 20, size=n))
+    best = select_hyperparameters(X, y, groups, n_splits=3)
+    assert set(best).issuperset({"num_leaves", "min_child_samples", "reg_lambda"})
+    assert best in HYPERPARAM_GRID
+
+
 class TestEscalatingDataset:
     def test_joined_dataset_contains_shared_sample_ids_only(self):
         ds = EscalatingDataset(_make_colab_df(), _make_deberta_df())

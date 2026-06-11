@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import pickle
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,7 @@ from lightgbm import LGBMClassifier
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 
 from src.logprob_margin import (
@@ -288,6 +290,60 @@ class EscalatingDataset:
         return len(self._df)
 
 
+def _build_hyperparam_grid() -> list[dict]:
+    grid = []
+    for num_leaves, min_child_samples, reg_lambda in product([15, 31], [20, 50, 100], [0, 1]):
+        grid.append(
+            {
+                "num_leaves": num_leaves,
+                "min_child_samples": min_child_samples,
+                "reg_lambda": reg_lambda,
+                "n_estimators": 300,
+            }
+        )
+    return grid
+
+
+HYPERPARAM_GRID = _build_hyperparam_grid()
+
+
+def _make_lgbm(params: dict) -> LGBMClassifier:
+    return LGBMClassifier(random_state=42, verbosity=-1, **params)
+
+
+def select_hyperparameters(
+    X: pd.DataFrame,
+    y: pd.Series,
+    groups: pd.Series,
+    n_splits: int = 5,
+) -> dict:
+    """Pick params by GroupKFold-mean PR-AUC; groups are prompt_hash codes."""
+    X = X.astype(float).fillna(0.0)
+    y = np.asarray(y).astype(int)
+    groups = np.asarray(groups)
+    n_groups = len(np.unique(groups))
+    splits = min(n_splits, n_groups)
+    if splits < 2:
+        return HYPERPARAM_GRID[0]
+    gkf = GroupKFold(n_splits=splits)
+    best_params = HYPERPARAM_GRID[0]
+    best_score = -1.0
+    for params in HYPERPARAM_GRID:
+        scores = []
+        for train_idx, val_idx in gkf.split(X, y, groups):
+            if len(np.unique(y[train_idx])) < 2 or int(y[val_idx].sum()) == 0:
+                continue
+            model = _make_lgbm(params)
+            model.fit(X.iloc[train_idx], y[train_idx])
+            proba = model.predict_proba(X.iloc[val_idx])[:, 1]
+            scores.append(average_precision_score(y[val_idx], proba))
+        mean_score = float(np.mean(scores)) if scores else -1.0
+        if mean_score > best_score:
+            best_score = mean_score
+            best_params = params
+    return best_params
+
+
 class EscalatingModel:
     """Trained escalating model that emits P(cheap path is wrong)."""
 
@@ -300,10 +356,12 @@ class EscalatingModel:
         X: pd.DataFrame | np.ndarray,
         y: pd.Series | np.ndarray,
         feature_cols: list[str] | None = None,
+        params: dict | None = None,
     ) -> "EscalatingModel":
+        params = params or {}
         pipeline = Pipeline(
             [
-                ("lgbm", LGBMClassifier(random_state=42, verbosity=-1)),
+                ("lgbm", _make_lgbm(params)),
             ]
         )
         pipeline.fit(X, y)
