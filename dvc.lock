@@ -176,7 +176,7 @@ stages:
       size: 773857
     - path: src/ml_classifier/
       hash: md5
-      md5: 75d8d491e2f7359bc79cca5a15b608cd.dir
+      md5: c28f475cd36b22e9c518bc5901e85300.dir
       size: 124100
       nfiles: 16
     - path: src/utils.py
@@ -263,8 +263,8 @@ stages:
       size: 24427
     - path: src/models/
       hash: md5
-      md5: 78132741a60422da9eda8ca2f313a9a5.dir
-      size: 188149
+      md5: 6bb47d6e8c4adb17fc027a8ab9ef942b.dir
+      size: 188144
       nfiles: 12
     - path: src/utils.py
       hash: md5
@@ -642,55 +642,63 @@ stages:
     deps:
     - path: data/processed/models/escalating_model.pkl
       hash: md5
-      md5: 10f3a3802496940f17b98a0b4dc6aa55
-      size: 349491
+      md5: 1478860b98cd1e11a394f3316c201cd0
+      size: 972143
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
       hash: md5
-      md5: 9f9f50edbb46ad741936653f182db7ef
-      size: 18421088
+      md5: 83b35b1cd7edfb79937c59b70cd373d3
+      size: 18418089
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
       hash: md5
-      md5: fb546bbe9c2c938428b08fb5fb0ae1c3
-      size: 32051174
+      md5: 8a34901c2f8f933a22cb0c4eb5fe5304
+      size: 32044007
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
       hash: md5
-      md5: e60b5285e7ca9dbc2d945b2b09f0fc4d
-      size: 20150476
+      md5: 4957559bcf97e570ec6b5eb129bd1908
+      size: 20145181
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset_colab_local_judged.parquet
       hash: md5
-      md5: 68784ed7d1046ef41faff206282908de
-      size: 1354929
+      md5: ffc46e53ac01fccfd638d64702d5856d
+      size: 1353243
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao_colab_local_judged.parquet
       hash: md5
-      md5: e1223221be49d3418aaf1d34c36fd4e4
-      size: 4157236
+      md5: 6089e5e74d566dc0c3e3336a26f2ea5e
+      size: 4154092
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
-      md5: b278cdb48d0e3aeabe78eec63b2305d2
-      size: 1351468
+      md5: 2f9b85df2e827e25314ab87a0fda5ff8
+      size: 1360783
     - path: 
         data/processed/research/escalating_model_eval_external_jackhhao.parquet
       hash: md5
-      md5: 5f55bdaaef44b825444995a0f7dc210e
-      size: 4160748
+      md5: 20cdc987ca78d232702e353509878bc6
+      size: 4175009
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: data/processed/research/escalating_model_summary.csv
       hash: md5
-      md5: 724053bd3d077d94e3b9eaa852412fb3
-      size: 1017
+      md5: aaa41c7772ec1b285e4f82bcb05b7f06
+      size: 1007
     - path: reports/colab_handoff_validation.json
       hash: md5
       md5: abc1392c63e98959a27a5a894cbca623
       size: 3390
     - path: src/cli/final_verdict_report.py
       hash: md5
-      md5: 33281c1c804fec44baa939429729e696
-      size: 12027
+      md5: 5f219417e3dde35eacb27385d6e58293
+      size: 12578
+    - path: src/cli/judge_colab_local_predictions.py
+      hash: md5
+      md5: 44e5ffd73450938b550db40e814c3793
+      size: 13104
     - path: src/evaluate.py
       hash: md5
       md5: 082cb1f116fde78edd27372e5120e8d9
@@ -721,11 +729,11 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
     outs:
     - path: reports/pipeline_final_verdict_report.md
       hash: md5
-      md5: c87f3403a7c423c3a914c903a6d5e0c6
+      md5: 7f9064495c9b0d0a39d5edb623243042
       size: 3446
   deberta_external@deepset:
     cmd: python -m src.cli.eval_deberta_external --dataset deepset
@@ -754,8 +762,8 @@ stages:
       size: 1958
     - path: src/models/
       hash: md5
-      md5: 78132741a60422da9eda8ca2f313a9a5.dir
-      size: 188149
+      md5: 6bb47d6e8c4adb17fc027a8ab9ef942b.dir
+      size: 188144
       nfiles: 12
     - path: src/utils.py
       hash: md5
@@ -826,8 +834,8 @@ stages:
       size: 1958
     - path: src/models/
       hash: md5
-      md5: 78132741a60422da9eda8ca2f313a9a5.dir
-      size: 188149
+      md5: 6bb47d6e8c4adb17fc027a8ab9ef942b.dir
+      size: 188144
       nfiles: 12
     - path: src/utils.py
       hash: md5
@@ -1106,16 +1114,16 @@ stages:
       size: 3390
     - path: src/cli/train_escalating_model.py
       hash: md5
-      md5: 823019d68d3bcba1b88b1281a249db8c
-      size: 11201
+      md5: 92ebf3e86589e5b7a08a963e7cdb6bd5
+      size: 13115
     - path: src/escalating_model.py
       hash: md5
-      md5: 22373d6ccdad6959c4a609de405ea60d
-      size: 23472
+      md5: 4b58db589a90396ff187812d3a4965f1
+      size: 30874
     - path: src/logprob_margin.py
       hash: md5
-      md5: fb7bda515157207205ad37cb6556e0ba
-      size: 9649
+      md5: c9a0226e410ec031f1d9e2ee017b84c3
+      size: 12143
     params:
       configs/default.yaml:
         external_datasets:
@@ -1138,47 +1146,51 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
     outs:
     - path: data/processed/models/escalating_model.pkl
       hash: md5
-      md5: 10f3a3802496940f17b98a0b4dc6aa55
-      size: 349491
+      md5: 1478860b98cd1e11a394f3316c201cd0
+      size: 972143
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
-      md5: b278cdb48d0e3aeabe78eec63b2305d2
-      size: 1351468
+      md5: 2f9b85df2e827e25314ab87a0fda5ff8
+      size: 1360783
     - path: 
         data/processed/research/escalating_model_eval_external_jackhhao.parquet
       hash: md5
-      md5: 5f55bdaaef44b825444995a0f7dc210e
-      size: 4160748
+      md5: 20cdc987ca78d232702e353509878bc6
+      size: 4175009
     - path: data/processed/research/escalating_model_eval_safeguard_test.parquet
       hash: md5
-      md5: d1018b30b54989036fdbd8afcc7a5d11
-      size: 18463835
+      md5: 84a5bf689501563d2d3e85b9c6f763de
+      size: 18503987
     - path: data/processed/research/escalating_model_eval_test.parquet
       hash: md5
-      md5: 5128e699a5f94912d046c21f89f480e2
-      size: 32133138
+      md5: 6251f836366328f69df5aaeaa2369713
+      size: 32205418
     - path: data/processed/research/escalating_model_eval_unseen_test.parquet
       hash: md5
-      md5: 200a81592b73ee48609ff49d48781984
-      size: 20208279
+      md5: 02b44d0406360d24dde0068710d74502
+      size: 20260607
     - path: data/processed/research/escalating_model_eval_unseen_val.parquet
       hash: md5
-      md5: 5e0c6d63673bf28173115089c3aee3a5
-      size: 19138662
+      md5: d5a264aafb5476a31866853661f36c43
+      size: 19189799
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: data/processed/research/escalating_model_summary.csv
       hash: md5
-      md5: 724053bd3d077d94e3b9eaa852412fb3
-      size: 1017
+      md5: aaa41c7772ec1b285e4f82bcb05b7f06
+      size: 1007
     - path: 
         data/processed/research/escalating_model_threshold_sweep_unseen_val.csv
       hash: md5
-      md5: 216a24071eda30f966ff62e012bf5cea
-      size: 1818
+      md5: ada73b3507c4e63a699ec17acf4fb9ed
+      size: 1813
     - path: 
         data/processed/research/escalating_model_unseen_val_postscore_split_map.csv
       hash: md5
@@ -1186,8 +1198,8 @@ stages:
       size: 48276
     - path: reports/escalating_model_poc.md
       hash: md5
-      md5: 1f0ccc1e869084d72c2f0671de218477
-      size: 9172
+      md5: 67274812e7c4c97fc35bea198a104961
+      size: 9591
   judge_colab_local_predictions@test:
     cmd: python -m src.cli.judge_colab_local_predictions --split test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1199,15 +1211,19 @@ stages:
       size: 32180054
     - path: data/processed/research/escalating_model_eval_test.parquet
       hash: md5
-      md5: 5128e699a5f94912d046c21f89f480e2
-      size: 32133138
+      md5: 6251f836366328f69df5aaeaa2369713
+      size: 32205418
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
-      md5: 492022c2e0f25e52747bcb5215f36a62
-      size: 12261
+      md5: 44e5ffd73450938b550db40e814c3793
+      size: 13104
     - path: src/llm_classifier/
       hash: md5
-      md5: ce473d3915b58b11fffc4edffc983cab.dir
+      md5: b2027a9c04e094b7e9e013747c1a474d.dir
       size: 320423
       nfiles: 26
     - path: src/utils.py
@@ -1219,7 +1235,7 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
         llm:
           model: Qwen/Qwen3.5-0.8B
           model_quality: qwen/qwen3.5-122b-a10b
@@ -1245,8 +1261,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_test_colab_local_judged.parquet
       hash: md5
-      md5: fb546bbe9c2c938428b08fb5fb0ae1c3
-      size: 32051174
+      md5: 8a34901c2f8f933a22cb0c4eb5fe5304
+      size: 32044007
   judge_colab_local_predictions@unseen_test:
     cmd: python -m src.cli.judge_colab_local_predictions --split unseen_test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1258,15 +1274,19 @@ stages:
       size: 20246680
     - path: data/processed/research/escalating_model_eval_unseen_test.parquet
       hash: md5
-      md5: 200a81592b73ee48609ff49d48781984
-      size: 20208279
+      md5: 02b44d0406360d24dde0068710d74502
+      size: 20260607
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
-      md5: 492022c2e0f25e52747bcb5215f36a62
-      size: 12261
+      md5: 44e5ffd73450938b550db40e814c3793
+      size: 13104
     - path: src/llm_classifier/
       hash: md5
-      md5: ce473d3915b58b11fffc4edffc983cab.dir
+      md5: b2027a9c04e094b7e9e013747c1a474d.dir
       size: 320423
       nfiles: 26
     - path: src/utils.py
@@ -1278,7 +1298,7 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
         llm:
           model: Qwen/Qwen3.5-0.8B
           model_quality: qwen/qwen3.5-122b-a10b
@@ -1304,8 +1324,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_unseen_test_colab_local_judged.parquet
       hash: md5
-      md5: e60b5285e7ca9dbc2d945b2b09f0fc4d
-      size: 20150476
+      md5: 4957559bcf97e570ec6b5eb129bd1908
+      size: 20145181
   judge_colab_local_predictions@safeguard_test:
     cmd: python -m src.cli.judge_colab_local_predictions --split safeguard_test 
       --max-concurrency 1 --target-rpm 2 --cooldown-on-429 60
@@ -1317,15 +1337,19 @@ stages:
       size: 18485863
     - path: data/processed/research/escalating_model_eval_safeguard_test.parquet
       hash: md5
-      md5: d1018b30b54989036fdbd8afcc7a5d11
-      size: 18463835
+      md5: 84a5bf689501563d2d3e85b9c6f763de
+      size: 18503987
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
-      md5: 492022c2e0f25e52747bcb5215f36a62
-      size: 12261
+      md5: 44e5ffd73450938b550db40e814c3793
+      size: 13104
     - path: src/llm_classifier/
       hash: md5
-      md5: ce473d3915b58b11fffc4edffc983cab.dir
+      md5: b2027a9c04e094b7e9e013747c1a474d.dir
       size: 320423
       nfiles: 26
     - path: src/utils.py
@@ -1337,7 +1361,7 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
         llm:
           model: Qwen/Qwen3.5-0.8B
           model_quality: qwen/qwen3.5-122b-a10b
@@ -1363,8 +1387,8 @@ stages:
     - path: 
         data/processed/predictions/llm_predictions_safeguard_test_colab_local_judged.parquet
       hash: md5
-      md5: 9f9f50edbb46ad741936653f182db7ef
-      size: 18421088
+      md5: 83b35b1cd7edfb79937c59b70cd373d3
+      size: 18418089
   judge_colab_local_predictions_external@deepset:
     cmd: python -m src.cli.judge_colab_local_predictions --split 
       external_deepset --input 
@@ -1383,15 +1407,19 @@ stages:
     - path: 
         data/processed/research/escalating_model_eval_external_deepset.parquet
       hash: md5
-      md5: b278cdb48d0e3aeabe78eec63b2305d2
-      size: 1351468
+      md5: 2f9b85df2e827e25314ab87a0fda5ff8
+      size: 1360783
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
-      md5: 492022c2e0f25e52747bcb5215f36a62
-      size: 12261
+      md5: 44e5ffd73450938b550db40e814c3793
+      size: 13104
     - path: src/llm_classifier/
       hash: md5
-      md5: ce473d3915b58b11fffc4edffc983cab.dir
+      md5: b2027a9c04e094b7e9e013747c1a474d.dir
       size: 320423
       nfiles: 26
     - path: src/utils.py
@@ -1411,7 +1439,7 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
         llm:
           model: Qwen/Qwen3.5-0.8B
           model_quality: qwen/qwen3.5-122b-a10b
@@ -1437,8 +1465,8 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_deepset_colab_local_judged.parquet
       hash: md5
-      md5: 68784ed7d1046ef41faff206282908de
-      size: 1354929
+      md5: ffc46e53ac01fccfd638d64702d5856d
+      size: 1353243
   judge_colab_local_predictions_external@jackhhao:
     cmd: python -m src.cli.judge_colab_local_predictions --split 
       external_jackhhao --input 
@@ -1457,15 +1485,19 @@ stages:
     - path: 
         data/processed/research/escalating_model_eval_external_jackhhao.parquet
       hash: md5
-      md5: 5f55bdaaef44b825444995a0f7dc210e
-      size: 4160748
+      md5: 20cdc987ca78d232702e353509878bc6
+      size: 4175009
+    - path: data/processed/research/escalating_model_operating_point.json
+      hash: md5
+      md5: fd6d5330a4aba566f1680ab4abfe4ac9
+      size: 223
     - path: src/cli/judge_colab_local_predictions.py
       hash: md5
-      md5: 492022c2e0f25e52747bcb5215f36a62
-      size: 12261
+      md5: 44e5ffd73450938b550db40e814c3793
+      size: 13104
     - path: src/llm_classifier/
       hash: md5
-      md5: ce473d3915b58b11fffc4edffc983cab.dir
+      md5: b2027a9c04e094b7e9e013747c1a474d.dir
       size: 320423
       nfiles: 26
     - path: src/utils.py
@@ -1485,7 +1517,7 @@ stages:
         hybrid.escalating_model:
           model_path: data/processed/models/escalating_model.pkl
           calibration_method: sigmoid
-          judge_threshold: 0.5
+          judge_budget: 0.1
         llm:
           model: Qwen/Qwen3.5-0.8B
           model_quality: qwen/qwen3.5-122b-a10b
@@ -1511,5 +1543,5 @@ stages:
     - path: 
         data/processed/predictions_external/llm_predictions_external_jackhhao_colab_local_judged.parquet
       hash: md5
-      md5: e1223221be49d3418aaf1d34c36fd4e4
-      size: 4157236
+      md5: 6089e5e74d566dc0c3e3336a26f2ea5e
+      size: 4154092
