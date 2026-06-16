@@ -89,7 +89,7 @@ def area_under_risk_coverage(curve: pd.DataFrame) -> float:
     mask = ~np.isnan(risk)
     if mask.sum() < 2:
         return float("nan")
-    return float(np.trapz(risk[mask], coverage[mask]))
+    return float(np.trapezoid(risk[mask], coverage[mask]))
 
 
 def select_threshold_for_budget(
