@@ -8,6 +8,7 @@ data/
 .cursor/
 .cache/
 *.pt
+reports/figures/
 
 # Private planning & AI-assistant scaffolding (kept local, not published)
 CLAUDE.md

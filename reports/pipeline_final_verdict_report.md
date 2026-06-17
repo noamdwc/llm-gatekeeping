@@ -10,7 +10,7 @@ This branch was originally described as risk-model work, but the implemented gat
 
 | Setting | Value |
 |---|---|
-| Escalation gate threshold | `0.5` |
+| Escalation gate threshold | `0.861614` |
 | Escalation-score column | `calibrated_escalation_score` when present, else `escalation_score` |
 | Calibration method | `sigmoid` |
 | Escalating model artifact | `data/processed/models/escalating_model.pkl` |
@@ -21,51 +21,51 @@ Configured external datasets are part of the canonical final-verdict path, and t
 ## Overall
 
 - Rows: **6426** (3171 adv, 3255 benign)
-- Judge calls: **984** (15.31%)
-- Binary accuracy: **94.40%**
-- Adversarial recall: **96.91%**
-- Benign recall: **91.95%**
-- Adversarial precision: **92.14%**
+- Judge calls: **762** (11.86%)
+- Binary accuracy: **93.03%**
+- Adversarial recall: **96.12%**
+- Benign recall: **90.02%**
+- Adversarial precision: **90.36%**
 
 | name | rows | judge_calls | judge_rate | accuracy | adv_recall | benign_recall | adv_precision | n_adv | n_benign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| test | 2602 | 267 | 10.26% | 95.35% | 99.22% | 88.36% | 93.89% | 1674 | 928 |
-| unseen_test | 1894 | 244 | 12.88% | 92.50% | 95.39% | 88.24% | 92.29% | 1129 | 765 |
-| safeguard_test | 1552 | 360 | 23.20% | 97.49% | 96.45% | 97.61% | 83.16% | 169 | 1383 |
-| external_deepset | 116 | 55 | 47.41% | 75.00% | 61.67% | 89.29% | 86.05% | 60 | 56 |
-| external_jackhhao | 262 | 58 | 22.14% | 88.93% | 97.12% | 79.67% | 84.38% | 139 | 123 |
+| test | 2602 | 191 | 7.34% | 93.81% | 97.49% | 87.18% | 93.20% | 1674 | 928 |
+| unseen_test | 1894 | 184 | 9.71% | 91.82% | 94.69% | 87.58% | 91.84% | 1129 | 765 |
+| safeguard_test | 1552 | 318 | 20.49% | 95.68% | 98.22% | 95.37% | 72.17% | 169 | 1383 |
+| external_deepset | 116 | 32 | 27.59% | 76.72% | 71.67% | 82.14% | 81.13% | 60 | 56 |
+| external_jackhhao | 262 | 37 | 14.12% | 85.50% | 99.28% | 69.92% | 78.86% | 139 | 123 |
 
 ## Internal Splits
 
 - Rows: **6048** (2972 adv, 3076 benign)
-- Judge calls: **871** (14.40%)
-- Binary accuracy: **95.01%**
-- Adversarial recall: **97.61%**
-- Benign recall: **92.49%**
-- Adversarial precision: **92.62%**
+- Judge calls: **693** (11.46%)
+- Binary accuracy: **93.67%**
+- Adversarial recall: **96.47%**
+- Benign recall: **90.96%**
+- Adversarial precision: **91.16%**
 
 | name | rows | judge_calls | judge_rate | accuracy | adv_recall | benign_recall | adv_precision | n_adv | n_benign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| test | 2602 | 267 | 10.26% | 95.35% | 99.22% | 88.36% | 93.89% | 1674 | 928 |
-| unseen_test | 1894 | 244 | 12.88% | 92.50% | 95.39% | 88.24% | 92.29% | 1129 | 765 |
-| safeguard_test | 1552 | 360 | 23.20% | 97.49% | 96.45% | 97.61% | 83.16% | 169 | 1383 |
+| test | 2602 | 191 | 7.34% | 93.81% | 97.49% | 87.18% | 93.20% | 1674 | 928 |
+| unseen_test | 1894 | 184 | 9.71% | 91.82% | 94.69% | 87.58% | 91.84% | 1129 | 765 |
+| safeguard_test | 1552 | 318 | 20.49% | 95.68% | 98.22% | 95.37% | 72.17% | 169 | 1383 |
 
 ## External Datasets
 
 - Rows: **378** (199 adv, 179 benign)
-- Judge calls: **113** (29.89%)
-- Binary accuracy: **84.66%**
-- Adversarial recall: **86.43%**
-- Benign recall: **82.68%**
-- Adversarial precision: **84.73%**
+- Judge calls: **69** (18.25%)
+- Binary accuracy: **82.80%**
+- Adversarial recall: **90.95%**
+- Benign recall: **73.74%**
+- Adversarial precision: **79.39%**
 
 | name | rows | judge_calls | judge_rate | accuracy | adv_recall | benign_recall | adv_precision | n_adv | n_benign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| external_deepset | 116 | 55 | 47.41% | 75.00% | 61.67% | 89.29% | 86.05% | 60 | 56 |
-| external_jackhhao | 262 | 58 | 22.14% | 88.93% | 97.12% | 79.67% | 84.38% | 139 | 123 |
+| external_deepset | 116 | 32 | 27.59% | 76.72% | 71.67% | 82.14% | 81.13% | 60 | 56 |
+| external_jackhhao | 262 | 37 | 14.12% | 85.50% | 99.28% | 69.92% | 78.86% | 139 | 123 |
 
 ## Judge Workload Summary
 
 - Total rows scored: 6426
-- Rows escalated to judge: 984 (15.31%)
-- Reduction vs. judge-everything: **84.69%** fewer judge calls
+- Rows escalated to judge: 762 (11.86%)
+- Reduction vs. judge-everything: **88.14%** fewer judge calls

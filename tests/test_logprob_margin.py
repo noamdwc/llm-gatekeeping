@@ -2,10 +2,62 @@
 
 from src.logprob_margin import (
     apply_margin_policy,
+    extract_label_distribution_features,
     extract_margin_features,
     extract_preferred_margin_features_from_row,
     find_label_start_position,
 )
+
+
+def _clf_tokens_with_top(top_logprobs):
+    return [
+        {"token": "{"},
+        {"token": '"'},
+        {"token": "label"},
+        {"token": '":'},
+        {"token": "adv", "top_logprobs": top_logprobs},
+    ]
+
+
+def test_label_distribution_opposite_class_logprob_present():
+    tokens = _clf_tokens_with_top(
+        [
+            {"token": "adv", "logprob": -0.2},
+            {"token": "ben", "logprob": -1.6},
+        ]
+    )
+    feats = extract_label_distribution_features(tokens, mode="clf")
+    assert feats.opposite_class_logprob == -1.6
+    assert feats.entropy is not None and feats.entropy > 0
+
+
+def test_label_distribution_opposite_class_absent_uses_floor():
+    tokens = _clf_tokens_with_top(
+        [
+            {"token": "adv", "logprob": -0.01},
+            {"token": "advers", "logprob": -5.0},
+        ]
+    )
+    feats = extract_label_distribution_features(tokens, mode="clf")
+    assert feats.opposite_class_logprob == -20.0
+
+
+def test_label_distribution_missing_token_strings_returns_none_opposite():
+    tokens = _clf_tokens_with_top(
+        [
+            {"token": "", "logprob": -0.1},
+            {"token": "", "logprob": -1.3},
+        ]
+    )
+    feats = extract_label_distribution_features(tokens, mode="clf")
+    assert feats.opposite_class_logprob is None
+    assert feats.entropy is not None
+
+
+def test_label_distribution_empty_payload_returns_defaults():
+    feats = extract_label_distribution_features(None, mode="clf")
+    assert feats.entropy is None
+    assert feats.opposite_class_logprob is None
 
 
 def test_find_classifier_label_start_position():

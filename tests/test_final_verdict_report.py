@@ -163,3 +163,16 @@ def test_main_requires_configured_external_judged_artifact_by_default(tmp_path: 
                 str(tmp_path / "pipeline_final_verdict_report.md"),
             ]
         )
+
+
+def test_resolve_report_threshold_prefers_operating_point(tmp_path: Path):
+    import json
+
+    op = tmp_path / "escalating_model_operating_point.json"
+    op.write_text(json.dumps({"threshold": 0.73}))
+    # Artifact wins over config.
+    assert final_verdict_report._resolve_report_threshold({"judge_threshold": 0.5}, op) == pytest.approx(0.73)
+    # Missing artifact falls back to config, then to 0.5.
+    missing = tmp_path / "absent.json"
+    assert final_verdict_report._resolve_report_threshold({"judge_threshold": 0.5}, missing) == pytest.approx(0.5)
+    assert final_verdict_report._resolve_report_threshold({}, missing) == pytest.approx(0.5)

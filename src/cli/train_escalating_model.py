@@ -7,13 +7,14 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
 
 from src.escalating_model import (
-    ESCALATING_FEATURE_COLS,
     EVAL_SUMMARY_COLS,
+    FEATURE_GROUPS,
     EscalatingDataset,
     EscalatingModel,
     apply_score_calibrator,
@@ -21,7 +22,13 @@ from src.escalating_model import (
     evaluate_escalating_split,
     evaluate_threshold_sweep,
     fit_score_calibrator,
+    select_hyperparameters,
     write_escalating_report,
+)
+from src.selective import (
+    area_under_risk_coverage,
+    risk_coverage_curve,
+    select_threshold_for_budget,
 )
 from src.utils import (
     MODELS_DIR,
@@ -34,6 +41,10 @@ from src.utils import (
 
 
 DEFAULT_EVAL_SPLITS = ["test", "unseen_val", "unseen_test", "safeguard_test"]
+
+# Ablation proved the L/A/I feature groups add ~zero grouped-CV signal and mildly
+# regress OOD splits, so the canonical model trains on the base group only.
+CANONICAL_FEATURE_COLS = FEATURE_GROUPS["base"]
 
 
 def _default_colab_path(split: str) -> Path:
@@ -125,6 +136,10 @@ def build_parser() -> argparse.ArgumentParser:
         default=str(RESEARCH_DIR / "escalating_model_threshold_sweep_unseen_val.csv"),
     )
     parser.add_argument(
+        "--operating-point-output",
+        default=str(RESEARCH_DIR / "escalating_model_operating_point.json"),
+    )
+    parser.add_argument(
         "--postscore-split-map-output",
         default=str(RESEARCH_DIR / "escalating_model_unseen_val_postscore_split_map.csv"),
     )
@@ -177,10 +192,12 @@ def main(argv: list[str] | None = None) -> None:
     research_output_dir = Path(args.research_output_dir)
     summary_output = Path(args.summary_output)
     threshold_sweep_output = Path(args.threshold_sweep_output)
+    operating_point_output = Path(args.operating_point_output)
     postscore_split_map_output = Path(args.postscore_split_map_output)
     report_output = Path(args.report_output)
     split_seed = int(cfg.get("splits", {}).get("random_seed", 42))
     calibration_method = escalating_cfg.get("calibration_method", "sigmoid")
+    judge_budget = float(escalating_cfg.get("judge_budget", 0.10))
 
     _require_existing_input(
         Path(args.train_colab_predictions),
@@ -200,10 +217,18 @@ def main(argv: list[str] | None = None) -> None:
         f"({train_ds.rows_dropped_colab_only} Colab-only dropped, "
         f"{train_ds.rows_dropped_deberta_only} DeBERTa-only dropped)"
     )
-    model = EscalatingModel.train(
-        train_ds.X,
+    X_train = train_ds.X[CANONICAL_FEATURE_COLS]
+    best_params = select_hyperparameters(
+        X_train,
         train_ds.y,
-        feature_cols=list(ESCALATING_FEATURE_COLS),
+        train_ds.df["prompt_hash"],
+    )
+    print(f"Selected escalating hyperparameters: {best_params}")
+    model = EscalatingModel.train(
+        X_train,
+        train_ds.y,
+        feature_cols=list(CANONICAL_FEATURE_COLS),
+        params=best_params,
     )
     model.save(model_output)
     print(f"Saved escalating model to {model_output}")
@@ -230,6 +255,7 @@ def main(argv: list[str] | None = None) -> None:
     threshold_sweep_df = None
     postscore_split_diagnostics = None
     calibrator = None
+    operating_point = None
     if "unseen_val" in scored_by_split:
         unseen_val_scored, unseen_val_eval_output = scored_by_split["unseen_val"]
         split_map, postscore_split_diagnostics = build_postscore_split_map(
@@ -261,6 +287,19 @@ def main(argv: list[str] | None = None) -> None:
         threshold_sweep_df.to_csv(threshold_sweep_output, index=False)
         print(f"Wrote unseen_val post-score split map to {postscore_split_map_output}")
         print(f"Wrote unseen_val threshold sweep to {threshold_sweep_output}")
+        operating_point = select_threshold_for_budget(
+            threshold_half,
+            "calibrated_escalation_score",
+            judge_budget,
+        )
+        operating_point_output.parent.mkdir(parents=True, exist_ok=True)
+        operating_point_output.write_text(json.dumps(operating_point, indent=2))
+        print(
+            "Selected operating point "
+            f"(budget={judge_budget}, threshold={operating_point['threshold']:.4f}, "
+            f"realized_coverage={operating_point['realized_coverage']:.4f}) "
+            f"-> {operating_point_output}"
+        )
 
     for dataset, colab_path, deberta_path in _resolve_external_datasets(args, cfg):
         _require_existing_input(colab_path, role="manual Colab handoff artifact")
@@ -281,10 +320,18 @@ def main(argv: list[str] | None = None) -> None:
     summary_df = pd.DataFrame(summaries, columns=EVAL_SUMMARY_COLS)
     summary_df.to_csv(summary_output, index=False)
 
+    aurc_by_split: dict[str, float] = {}
     for split, (scored, eval_output) in scored_by_split.items():
         if calibrator is not None and "calibrated_escalation_score" not in scored.columns:
             scored = apply_score_calibrator(scored, calibrator)
         scored.to_parquet(eval_output, index=False)
+        score_col = (
+            "calibrated_escalation_score"
+            if "calibrated_escalation_score" in scored.columns
+            else "escalation_score"
+        )
+        curve = risk_coverage_curve(scored, score_col)
+        aurc_by_split[split] = area_under_risk_coverage(curve)
         print(f"Wrote {split} evaluation to {eval_output}")
     write_escalating_report(
         summary_df,
@@ -292,6 +339,8 @@ def main(argv: list[str] | None = None) -> None:
         threshold_sweep_df,
         postscore_split_diagnostics=postscore_split_diagnostics,
         calibration_method=calibration_method,
+        operating_point=operating_point,
+        aurc_by_split=aurc_by_split,
     )
     print(f"Wrote summary to {summary_output}")
     print(f"Wrote report to {report_output}")

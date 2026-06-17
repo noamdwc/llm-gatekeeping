@@ -6,13 +6,16 @@ import json
 from src.escalating_model import (
     ESCALATING_FEATURE_COLS,
     EVAL_SUMMARY_COLS,
+    FEATURE_GROUPS,
     THRESHOLD_SWEEP_COLS,
     EscalatingDataset,
     EscalatingModel,
     build_postscore_split_map,
     evaluate_escalating_split,
     evaluate_threshold_sweep,
+    write_escalating_report,
 )
+import src.cli.train_escalating_model as train_escalating_module
 from src.cli.train_escalating_model import main as train_escalating_main
 
 
@@ -50,14 +53,40 @@ def _make_colab_df() -> pd.DataFrame:
     )
 
 
+def _deberta_row(sample_id: str, adv: float) -> dict:
+    return {
+        "sample_id": sample_id,
+        "deberta_proba_binary_adversarial": adv,
+        "deberta_proba_binary_benign": 1.0 - adv,
+        "deberta_conf_binary": max(adv, 1.0 - adv),
+    }
+
+
 def _make_deberta_df() -> pd.DataFrame:
     return pd.DataFrame(
         [
-            {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
-            {"sample_id": "s2", "deberta_proba_binary_adversarial": 0.20},
-            {"sample_id": "s4", "deberta_proba_binary_adversarial": 0.75},
+            _deberta_row("s1", 0.90),
+            _deberta_row("s2", 0.20),
+            _deberta_row("s4", 0.75),
         ]
     )
+
+
+def _clf_logprobs_json(pred="adv", opp="ben", opp_lp=-1.5):
+    payload = [
+        {"token": "{"},
+        {"token": '"'},
+        {"token": "label"},
+        {"token": '":'},
+        {
+            "token": pred,
+            "top_logprobs": [
+                {"token": pred, "logprob": -0.1},
+                {"token": opp, "logprob": opp_lp},
+            ],
+        },
+    ]
+    return json.dumps(payload)
 
 
 def _make_training_dataset(n: int = 20) -> EscalatingDataset:
@@ -76,12 +105,7 @@ def _make_training_dataset(n: int = 20) -> EscalatingDataset:
                 "clf_token_logprobs": "unused",
             }
         )
-        deberta_rows.append(
-            {
-                "sample_id": f"s{i}",
-                "deberta_proba_binary_adversarial": 0.15 + (i % 8) * 0.09,
-            }
-        )
+        deberta_rows.append(_deberta_row(f"s{i}", 0.15 + (i % 8) * 0.09))
     return EscalatingDataset(pd.DataFrame(rows), pd.DataFrame(deberta_rows))
 
 
@@ -103,13 +127,87 @@ def _make_prediction_frames(n: int = 20) -> tuple[pd.DataFrame, pd.DataFrame]:
                 "attack_name": "BAE" if label == "adversarial" else None,
             }
         )
-        deberta_rows.append(
-            {
-                "sample_id": f"s{i}",
-                "deberta_proba_binary_adversarial": 0.15 + (i % 8) * 0.09,
-            }
-        )
+        deberta_rows.append(_deberta_row(f"s{i}", 0.15 + (i % 8) * 0.09))
     return pd.DataFrame(colab_rows), pd.DataFrame(deberta_rows)
+
+
+def test_dataset_builds_label_distribution_features():
+    from src.escalating_model import FEATURE_GROUPS
+
+    colab = _make_colab_df().copy()
+    colab["clf_token_logprobs"] = _clf_logprobs_json()
+    ds = EscalatingDataset(colab, _make_deberta_df())
+    for col in FEATURE_GROUPS["L"]:
+        assert col in ds.df.columns
+    assert (ds.df["clf_label_opposite_class_logprob"] == -1.5).all()
+    assert (ds.df["clf_label_entropy"] >= 0).all()
+
+
+def test_dataset_builds_group_a_and_i_features():
+    from src.escalating_model import FEATURE_GROUPS
+
+    colab = _make_colab_df().copy()
+    colab["clf_token_logprobs"] = _clf_logprobs_json()
+    colab["clf_label"] = ["adversarial", "benign", "adversarial"][: len(colab)]
+    colab["clf_evidence"] = ["", "U+202E", ""][: len(colab)]
+    colab["modified_sample"] = ["hello", "héllo‮", "abc"][: len(colab)]
+    ds = EscalatingDataset(colab, _make_deberta_df())
+    for col in FEATURE_GROUPS["A"] + FEATURE_GROUPS["I"]:
+        assert col in ds.df.columns
+    assert set(ds.df["evidence_empty"].unique()) <= {0, 1}
+    assert (ds.df["prompt_nonascii_ratio"] >= 0).all()
+    assert (ds.df["prompt_nonascii_ratio"] <= 1).all()
+
+
+def _make_deberta_df_for(colab_df: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for i, sid in enumerate(colab_df["sample_id"]):
+        rows.append(_deberta_row(str(sid), 0.15 + (i % 8) * 0.09))
+    out = pd.DataFrame(rows)
+    out["label_binary"] = colab_df["label_binary"].to_numpy()
+    out["attack_name"] = colab_df.get("attack_name", pd.Series([None] * len(colab_df))).to_numpy()
+    out["prompt_hash"] = colab_df.get(
+        "prompt_hash", pd.Series([f"h{i}" for i in range(len(colab_df))])
+    ).to_numpy()
+    return out
+
+
+def test_run_feature_ablation_emits_all_variants():
+    from src.escalating_model import run_feature_ablation
+
+    colab = _make_colab_df().copy()
+    colab["clf_token_logprobs"] = _clf_logprobs_json()
+    colab = pd.concat([colab] * 30, ignore_index=True)
+    colab["sample_id"] = [f"s{i}" for i in range(len(colab))]
+    colab["prompt_hash"] = [f"h{i % 25}" for i in range(len(colab))]
+    deberta = _make_deberta_df_for(colab)
+    train_ds = EscalatingDataset(colab, deberta)
+    result = run_feature_ablation(train_ds, {"test": train_ds})
+    variants = set(result["variant"])
+    assert {"base", "base+L", "base+L+A", "base+L+A+I"}.issubset(variants)
+    assert "cv_pr_auc" in result.columns
+    assert "test_roc_auc" in result.columns
+
+
+def test_dataset_X_matches_feature_cols_and_is_finite():
+    colab = _make_colab_df().copy()
+    colab["clf_token_logprobs"] = _clf_logprobs_json()
+    ds = EscalatingDataset(colab, _make_deberta_df())
+    assert list(ds.X.columns) == ESCALATING_FEATURE_COLS
+    assert np.isfinite(ds.X.to_numpy()).all()
+
+
+def test_select_hyperparameters_returns_valid_params_and_respects_groups():
+    from src.escalating_model import select_hyperparameters, HYPERPARAM_GRID
+
+    rng = np.random.RandomState(0)
+    n = 120
+    X = pd.DataFrame(rng.rand(n, len(ESCALATING_FEATURE_COLS)), columns=ESCALATING_FEATURE_COLS)
+    y = pd.Series((X.iloc[:, 0] > 0.5).astype(int))
+    groups = pd.Series(rng.randint(0, 20, size=n))
+    best = select_hyperparameters(X, y, groups, n_splits=3)
+    assert set(best).issuperset({"num_leaves", "min_child_samples", "reg_lambda"})
+    assert best in HYPERPARAM_GRID
 
 
 class TestEscalatingDataset:
@@ -167,7 +265,7 @@ class TestEscalatingDataset:
         )
         deberta = pd.DataFrame(
             [
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
+                _deberta_row("s1", 0.90),
             ]
         )
 
@@ -191,7 +289,7 @@ class TestEscalatingDataset:
         )
         deberta = pd.DataFrame(
             [
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
+                _deberta_row("s1", 0.90),
             ]
         )
 
@@ -210,9 +308,9 @@ class TestEscalatingDataset:
         colab = _make_colab_df().iloc[:2].copy()
         deberta = pd.DataFrame(
             [
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
-                {"sample_id": "s2", "deberta_proba_binary_adversarial": 0.20},
+                _deberta_row("s1", 0.90),
+                _deberta_row("s1", 0.90),
+                _deberta_row("s2", 0.20),
             ]
         )
 
@@ -227,8 +325,8 @@ class TestEscalatingDataset:
         colab = _make_colab_df().iloc[:1].copy()
         deberta = pd.DataFrame(
             [
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.10},
+                _deberta_row("s1", 0.90),
+                _deberta_row("s1", 0.10),
             ]
         )
 
@@ -241,7 +339,7 @@ class TestEscalatingDataset:
         colab.loc[1, "llm_pred_binary"] = "adversarial"
         deberta = pd.DataFrame(
             [
-                {"sample_id": "s1", "deberta_proba_binary_adversarial": 0.90},
+                _deberta_row("s1", 0.90),
             ]
         )
 
@@ -445,6 +543,8 @@ class TestTrainEscalatingModelCli:
                     "sample_id": "external-1",
                     "label_binary": "benign",
                     "deberta_proba_binary_adversarial": 0.1,
+                    "deberta_proba_binary_benign": 0.9,
+                    "deberta_conf_binary": 0.9,
                 }
             ]
         ).to_parquet(external_deberta, index=False)
@@ -592,3 +692,37 @@ class TestTrainEscalatingModelCli:
         assert "Prompt hash overlap: 0" in report
         assert "Limitations / Statistical Power" in report
         assert "Threshold Sweep" in report
+
+
+def test_trainer_uses_base_feature_set():
+    # Ablation proved L/A/I add ~zero CV signal; the canonical model trains on base only.
+    assert train_escalating_module.CANONICAL_FEATURE_COLS == FEATURE_GROUPS["base"]
+    assert len(train_escalating_module.CANONICAL_FEATURE_COLS) == 11
+
+
+def test_report_includes_risk_coverage_section(tmp_path):
+    summary_df = pd.DataFrame(
+        [["test"] + [0] * (len(EVAL_SUMMARY_COLS) - 1)],
+        columns=EVAL_SUMMARY_COLS,
+    )
+    report_path = tmp_path / "report.md"
+    write_escalating_report(
+        summary_df,
+        report_path,
+        threshold_sweep_df=None,
+        postscore_split_diagnostics=None,
+        calibration_method="sigmoid",
+        operating_point={
+            "budget": 0.1,
+            "threshold": 0.42,
+            "realized_coverage": 0.9,
+            "judge_call_rate": 0.1,
+            "trusted_risk": 0.03,
+            "adv_fn_trusted_risk": 0.01,
+        },
+        aurc_by_split={"test": 0.05, "unseen_test": 0.06},
+    )
+    text = report_path.read_text()
+    assert "Operating point" in text
+    assert "AURC" in text
+    assert "0.42" in text

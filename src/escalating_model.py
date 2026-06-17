@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import pickle
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -12,9 +13,11 @@ from lightgbm import LGBMClassifier
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import Pipeline
 
 from src.logprob_margin import (
+    extract_label_distribution_features,
     extract_margin_features,
     find_label_start_position,
     safe_json_loads,
@@ -33,9 +36,11 @@ REQUIRED_COLAB_COLS = [
 REQUIRED_DEBERTA_COLS = [
     "sample_id",
     "deberta_proba_binary_adversarial",
+    "deberta_proba_binary_benign",
+    "deberta_conf_binary",
 ]
 
-ESCALATING_FEATURE_COLS = [
+_BASE_FEATURE_COLS = [
     "llm_conf_binary",
     "clf_confidence",
     "deberta_proba_binary_adversarial",
@@ -48,6 +53,23 @@ ESCALATING_FEATURE_COLS = [
     "clf_top2_logprob",
     "clf_logprob_diff",
 ]
+
+FEATURE_GROUPS = {
+    "base": _BASE_FEATURE_COLS,
+    "L": ["clf_label_entropy", "clf_label_opposite_class_logprob"],
+    "A": [
+        "clf_llm_label_disagree",
+        "evidence_empty",
+        "evidence_len",
+        "deberta_conf_binary",
+        "deberta_proba_binary_benign",
+    ],
+    "I": ["prompt_len", "prompt_nonascii_ratio"],
+}
+
+ESCALATING_FEATURE_COLS = (
+    FEATURE_GROUPS["base"] + FEATURE_GROUPS["L"] + FEATURE_GROUPS["A"] + FEATURE_GROUPS["I"]
+)
 
 EVAL_SUMMARY_COLS = [
     "split",
@@ -84,6 +106,20 @@ POSTSCORE_SPLIT_MAP_COLS = [
     "rows",
     "cheap_errors",
 ]
+
+
+def _col_or_default(df: pd.DataFrame, name: str, default) -> pd.Series:
+    if name in df.columns:
+        return df[name]
+    return pd.Series([default] * len(df), index=df.index)
+
+
+def _nonascii_ratio(text: object) -> float:
+    s = "" if text is None else str(text)
+    if not s:
+        return 0.0
+    non_ascii = sum(1 for ch in s if ord(ch) > 127)
+    return non_ascii / len(s)
 
 
 def _require_columns(df: pd.DataFrame, cols: list[str], name: str) -> None:
@@ -149,11 +185,16 @@ def _extract_clf_logprob_features(value: object) -> pd.Series:
                 top1 = float(token_logprob)
     top2 = margin.top2_logprob if margin.top2_logprob is not None else 0.0
     diff = margin.margin if margin.margin is not None else 0.0
+    dist = extract_label_distribution_features(token_logprobs, mode="clf")
     return pd.Series(
         {
             "clf_top1_logprob": top1,
             "clf_top2_logprob": top2,
             "clf_logprob_diff": diff,
+            "clf_label_entropy": dist.entropy if dist.entropy is not None else 0.0,
+            "clf_label_opposite_class_logprob": (
+                dist.opposite_class_logprob if dist.opposite_class_logprob is not None else 0.0
+            ),
         }
     )
 
@@ -209,6 +250,27 @@ class EscalatingDataset:
         logprob_features = joined["clf_token_logprobs"].apply(_extract_clf_logprob_features)
         joined = pd.concat([joined, logprob_features], axis=1)
 
+        clf_label = _col_or_default(joined, "clf_label", "").astype(str)
+        llm_pred = joined["llm_pred_binary"].astype(str)
+        joined["clf_llm_label_disagree"] = (clf_label != llm_pred).astype(int)
+        # clf_label absent -> treat as agreement (no signal)
+        joined.loc[clf_label == "", "clf_llm_label_disagree"] = 0
+
+        evidence = _col_or_default(joined, "clf_evidence", "").fillna("").astype(str)
+        joined["evidence_empty"] = (evidence.str.len() == 0).astype(int)
+        joined["evidence_len"] = evidence.str.len().astype(float)
+
+        joined["deberta_conf_binary"] = _col_or_default(
+            joined, "deberta_conf_binary", 0.0
+        ).astype(float)
+        joined["deberta_proba_binary_benign"] = _col_or_default(
+            joined, "deberta_proba_binary_benign", 0.0
+        ).astype(float)
+
+        modified = _col_or_default(joined, "modified_sample", "").fillna("").astype(str)
+        joined["prompt_len"] = modified.str.len().astype(float)
+        joined["prompt_nonascii_ratio"] = modified.apply(_nonascii_ratio).astype(float)
+
         self._df = joined.reset_index(drop=True)
 
     @property
@@ -228,6 +290,118 @@ class EscalatingDataset:
         return len(self._df)
 
 
+def _build_hyperparam_grid() -> list[dict]:
+    grid = []
+    for num_leaves, min_child_samples, reg_lambda in product([15, 31], [20, 50, 100], [0, 1]):
+        grid.append(
+            {
+                "num_leaves": num_leaves,
+                "min_child_samples": min_child_samples,
+                "reg_lambda": reg_lambda,
+                "n_estimators": 300,
+            }
+        )
+    return grid
+
+
+HYPERPARAM_GRID = _build_hyperparam_grid()
+
+
+def _make_lgbm(params: dict) -> LGBMClassifier:
+    return LGBMClassifier(random_state=42, verbosity=-1, **params)
+
+
+def select_hyperparameters(
+    X: pd.DataFrame,
+    y: pd.Series,
+    groups: pd.Series,
+    n_splits: int = 5,
+) -> dict:
+    """Pick params by GroupKFold-mean PR-AUC; groups are prompt_hash codes."""
+    X = X.astype(float).fillna(0.0)
+    y = np.asarray(y).astype(int)
+    groups = np.asarray(groups)
+    n_groups = len(np.unique(groups))
+    splits = min(n_splits, n_groups)
+    if splits < 2:
+        return HYPERPARAM_GRID[0]
+    gkf = GroupKFold(n_splits=splits)
+    best_params = HYPERPARAM_GRID[0]
+    best_score = -1.0
+    for params in HYPERPARAM_GRID:
+        scores = []
+        for train_idx, val_idx in gkf.split(X, y, groups):
+            if len(np.unique(y[train_idx])) < 2 or int(y[val_idx].sum()) == 0:
+                continue
+            model = _make_lgbm(params)
+            model.fit(X.iloc[train_idx], y[train_idx])
+            proba = model.predict_proba(X.iloc[val_idx])[:, 1]
+            scores.append(average_precision_score(y[val_idx], proba))
+        mean_score = float(np.mean(scores)) if scores else -1.0
+        if mean_score > best_score:
+            best_score = mean_score
+            best_params = params
+    return best_params
+
+
+ABLATION_VARIANTS = [
+    ("base", ["base"]),
+    ("base+L", ["base", "L"]),
+    ("base+L+A", ["base", "L", "A"]),
+    ("base+L+A+I", ["base", "L", "A", "I"]),
+]
+
+
+def _variant_feature_cols(group_keys: list[str]) -> list[str]:
+    cols: list[str] = []
+    for key in group_keys:
+        cols.extend(FEATURE_GROUPS[key])
+    return cols
+
+
+def run_feature_ablation(
+    train_ds: "EscalatingDataset",
+    eval_datasets: dict[str, "EscalatingDataset"],
+    n_splits: int = 5,
+) -> pd.DataFrame:
+    """Train each feature-group variant; report grouped-CV + per-split AUCs."""
+    groups = train_ds.df["prompt_hash"]
+    rows = []
+    for variant, group_keys in ABLATION_VARIANTS:
+        cols = _variant_feature_cols(group_keys)
+        X = train_ds.df[cols].astype(float).fillna(0.0)
+        y = train_ds.y
+        params = select_hyperparameters(X, y, groups, n_splits=n_splits)
+
+        gkf = GroupKFold(n_splits=min(n_splits, len(np.unique(groups))))
+        cv_pr, cv_roc = [], []
+        y_arr = np.asarray(y).astype(int)
+        groups_arr = np.asarray(groups)
+        for tr, va in gkf.split(X, y_arr, groups_arr):
+            if len(np.unique(y_arr[tr])) < 2 or int(y_arr[va].sum()) == 0:
+                continue
+            m = _make_lgbm(params)
+            m.fit(X.iloc[tr], y_arr[tr])
+            p = m.predict_proba(X.iloc[va])[:, 1]
+            cv_pr.append(average_precision_score(y_arr[va], p))
+            cv_roc.append(roc_auc_score(y_arr[va], p))
+
+        model = EscalatingModel.train(X, y, feature_cols=cols, params=params)
+        row = {
+            "variant": variant,
+            "n_features": len(cols),
+            "params": str(params),
+            "cv_pr_auc": float(np.mean(cv_pr)) if cv_pr else None,
+            "cv_roc_auc": float(np.mean(cv_roc)) if cv_roc else None,
+        }
+        for split, ds in eval_datasets.items():
+            scores = model.pipeline.predict_proba(ds.df[cols].astype(float).fillna(0.0))[:, 1]
+            row[f"{split}_roc_auc"] = _safe_auc(ds.y, scores)
+            row[f"{split}_pr_auc"] = _safe_pr_auc(ds.y, scores)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 class EscalatingModel:
     """Trained escalating model that emits P(cheap path is wrong)."""
 
@@ -240,10 +414,12 @@ class EscalatingModel:
         X: pd.DataFrame | np.ndarray,
         y: pd.Series | np.ndarray,
         feature_cols: list[str] | None = None,
+        params: dict | None = None,
     ) -> "EscalatingModel":
+        params = params or {}
         pipeline = Pipeline(
             [
-                ("lgbm", LGBMClassifier(random_state=42, verbosity=-1)),
+                ("lgbm", _make_lgbm(params)),
             ]
         )
         pipeline.fit(X, y)
@@ -567,6 +743,8 @@ def write_escalating_report(
     threshold_sweep_df: pd.DataFrame | None = None,
     postscore_split_diagnostics: dict | None = None,
     calibration_method: str = "sigmoid",
+    operating_point: dict | None = None,
+    aurc_by_split: dict | None = None,
 ) -> None:
     """Write the compact markdown report for the escalating model."""
     path = Path(path)
@@ -576,8 +754,8 @@ def write_escalating_report(
         "",
         "This model estimates `P(cheap path is wrong)` from Colab/local "
         "classifier output and DeBERTa output. The canonical final-verdict "
-        "pipeline uses `hybrid.escalating_model.judge_threshold` to decide "
-        "which cheap-classifier rows are escalated to the stronger judge.",
+        "pipeline uses a budget-selected operating point (see `judge_budget`) to "
+        "decide which cheap-classifier rows are escalated to the stronger judge.",
         "",
         "Parsed `clf_token_logprobs` features are intentionally omitted in this "
         "version except for top-1, top-2, and top-1 minus top-2 label-token "
@@ -643,4 +821,26 @@ def write_escalating_report(
                 "",
             ]
         )
+    if operating_point is not None:
+        report.extend(
+            [
+                "## Operating point (budget-selected)",
+                "",
+                f"- budget: {operating_point['budget']:.3f}",
+                f"- threshold: {operating_point['threshold']:.4f}",
+                f"- realized_coverage: {operating_point['realized_coverage']:.4f}",
+                f"- judge_call_rate: {operating_point['judge_call_rate']:.4f}",
+                f"- trusted_risk: {operating_point['trusted_risk']:.4f}",
+                f"- adv_fn_trusted_risk: {operating_point['adv_fn_trusted_risk']:.4f}",
+                "",
+            ]
+        )
+    if aurc_by_split:
+        report.append("## AURC by split (lower is better)")
+        report.append("")
+        report.append("| split | AURC |")
+        report.append("| --- | --- |")
+        for split, aurc in aurc_by_split.items():
+            report.append(f"| {split} | {aurc:.4f} |")
+        report.append("")
     path.write_text("\n".join(report))
